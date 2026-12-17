@@ -16,6 +16,7 @@ Application mobile installable (PWA), hors ligne, sans compte : flashcards, parc
 - [x] Étape 8 : sauvegarde
 - [x] Étape 9 : finition
 - [x] Mise en ligne : https://matheopoyet.github.io/mots-en-poche/
+- [x] Refonte visuelle (2026-12-17) : palette lavande, carte des niveaux en chemin, flashcards adoucies
 
 ## Ce qui est fait
 
@@ -46,6 +47,12 @@ Application mobile installable (PWA), hors ligne, sans compte : flashcards, parc
 | Règles provisoires (voir plus bas) | Modifiables facilement. |
 | Nom « Mots en poche » | Affiché sous l'icône ; changeable avant la mise en ligne. |
 | Contenu livré avec l'application, pas dans la base du téléphone | Une mise à jour apporte le nouveau contenu. La sauvegarde ne contiendra que ta progression. Renommer un mot anglais ferait perdre son suivi. |
+| Style « doux et moderne » en lavande, pour tous les écrans (couleurs dans `src/app/styles.css`) | Toute l'application change de teinte d'un coup, en clair comme en sombre. Changer de palette = modifier les variables en haut du fichier. Les écrans de partie, profil et leçons n'ont que les couleurs et les arrondis, pas de refonte. |
+| Carte des niveaux en chemin qui serpente, un bandeau repliable par thème | Seul le thème en cours est ouvert, les autres se déplient d'un toucher. Chaque niveau occupe une hauteur fixe (140 px) : un thème de 9 niveaux fait un long défilement. Les niveaux verrouillés montrent un cadenas et « Niveau N », sans la phrase « Réussis le niveau N-1 » (elle reste dite aux lecteurs d'écran). |
+| Une icône emoji par thème (`src/features/niveaux/icones.tsx`) | Un thème ajouté plus tard prend 📘 tant qu'on ne lui donne pas d'icône dans ce fichier. L'aspect des emoji dépend du téléphone. |
+| Étoiles en doré (`--etoile`) au lieu de la couleur d'accent | Les étoiles se distinguent des boutons. Elles sont décoratives : le nombre d'étoiles reste annoncé en texte. |
+| Animations modérées (pulsation du niveau en cours, fondu de la traduction, appui sur les boutons) | Coupées automatiquement si le téléphone demande de réduire les animations. Pas de confettis ni de mascotte. |
+| Pas d'icônes dans la barre du bas, pas de bouton « Continuer » | La barre reste en texte. Retrouver sa place passe par le niveau marqué « Commencer » ou « Reprendre » dans le thème ouvert. |
 
 ## Règles provisoires
 
