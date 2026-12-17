@@ -15,7 +15,7 @@ Application mobile installable (PWA), hors ligne, sans compte : flashcards, parc
 - [x] Étape 7 : graphique et réglages
 - [x] Étape 8 : sauvegarde
 - [x] Étape 9 : finition
-- [ ] Mise en ligne (préparée, en attente de ton accord)
+- [x] Mise en ligne : https://matheopoyet.github.io/mots-en-poche/
 
 ## Ce qui est fait
 
