@@ -1,0 +1,113 @@
+@startuml UC
+title Application d'apprentissage de l'anglais - Cas d'utilisation
+
+left to right direction
+skinparam nodesep 25
+skinparam ranksep 90
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+actor "Apprenant" as User
+
+rectangle "Application d'anglais" {
+
+  package "Leçons (cours et flashcards)" {
+    usecase "Consulter un cours" as UC_Cours
+    usecase "Cours de grammaire" as UC_CoursGram
+    usecase "Cours de conjugaison" as UC_CoursConj
+    usecase "Réviser des flashcards" as UC_Flash
+    usecase "Retourner une carte\n(mot <-> traduction)" as UC_Retourner
+    usecase "Écouter la prononciation" as UC_Audio
+    usecase "S'auto-évaluer\n(su / à revoir)" as UC_Eval
+    usecase "Programmer la prochaine\nrévision du mot" as UC_Repet
+  }
+
+  package "Parcours à niveaux (gamification)" {
+    usecase "Consulter la carte\ndes niveaux" as UC_Carte
+    usecase "Jouer un niveau" as UC_Niveau
+    usecase "Apprendre le vocabulaire\ndu niveau" as UC_Vocab
+    usecase "Faire les exercices\ndu niveau" as UC_Exo
+
+    usecase "QCM" as UC_QCM
+    usecase "Associer les paires" as UC_Paires
+    usecase "Compléter la phrase" as UC_Trou
+    usecase "Traduire à l'écrit" as UC_Trad
+    usecase "Compréhension orale" as UC_Oral
+    usecase "Exercice de grammaire" as UC_Gram
+    usecase "Exercice de conjugaison" as UC_Conj
+
+    usecase "Passer le défi de fin\nde niveau (boss)" as UC_Boss
+    usecase "Débloquer le niveau\nsuivant (plus difficile)" as UC_Debloquer
+  }
+
+  package "Récompenses et progression" {
+    usecase "Gagner des XP\net des étoiles" as UC_XP
+    usecase "Perdre une vie\nen cas d'erreur" as UC_Vie
+    usecase "Obtenir un badge" as UC_Badge
+    usecase "Maintenir sa série\nde jours (streak)" as UC_Serie
+    usecase "Consulter son profil\n(rang, XP, badges)" as UC_Profil
+  }
+
+  package "Historique du vocabulaire" {
+    usecase "Consulter l'historique\ndes mots appris" as UC_Histo
+    usecase "Classer les mots\npar thème" as UC_Theme
+    usecase "Rechercher un mot" as UC_Recherche
+    usecase "Voir la maîtrise\nd'un mot" as UC_Maitrise
+    usecase "Réviser un thème" as UC_RevTheme
+  }
+}
+
+' --- Actions de l'apprenant ---
+User --> UC_Cours
+User --> UC_Flash
+User --> UC_Carte
+User --> UC_Niveau
+User --> UC_Profil
+User --> UC_Histo
+
+' --- Leçons ---
+UC_Cours <|-- UC_CoursGram
+UC_Cours <|-- UC_CoursConj
+UC_Flash ..> UC_Retourner : <<include>>
+UC_Flash ..> UC_Eval : <<include>>
+UC_Eval ..> UC_Repet : <<include>>
+UC_Audio ..> UC_Flash : <<extend>>
+
+' --- Niveaux ---
+UC_Niveau ..> UC_Vocab : <<include>>
+UC_Niveau ..> UC_Exo : <<include>>
+UC_Niveau ..> UC_Boss : <<include>>
+UC_Vocab ..> UC_Flash : <<include>>
+
+UC_Exo <|-- UC_QCM
+UC_Exo <|-- UC_Paires
+UC_Exo <|-- UC_Trou
+UC_Exo <|-- UC_Trad
+UC_Exo <|-- UC_Oral
+UC_Exo <|-- UC_Gram
+UC_Exo <|-- UC_Conj
+UC_Cours ..> UC_Exo : <<extend>>\n[revoir la règle]
+
+' --- Récompenses ---
+UC_Niveau ..> UC_XP : <<include>>
+UC_Niveau ..> UC_Serie : <<include>>
+UC_Debloquer ..> UC_Boss : <<extend>>\n[défi réussi]
+UC_Exo <.. UC_Vie : <<extend>>\n[mauvaise réponse]
+UC_Badge ..> UC_Niveau : <<extend>>\n[objectif atteint]
+
+' --- Historique ---
+UC_Histo ..> UC_Theme : <<include>>
+UC_Recherche ..> UC_Histo : <<extend>>
+UC_Maitrise ..> UC_Histo : <<extend>>
+UC_RevTheme ..> UC_Histo : <<extend>>
+UC_RevTheme ..> UC_Flash : <<include>>
+
+note bottom of UC_Niveau
+  Difficulté croissante :
+  vocabulaire plus rare,
+  exercices plus exigeants
+  (reconnaître -> écrire -> écouter),
+  moins de vies et chrono plus court
+end note
+
+@enduml

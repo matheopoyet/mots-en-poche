@@ -1,0 +1,315 @@
+@startuml DSC_JouerUnNiveau
+title DSC - Jouer un niveau
+skinparam shadowing false
+
+actor "Apprenant" as A
+boundary ":EcranCarteNiveaux" as ECarte
+boundary ":EcranVocabulaire" as EVoc
+boundary ":EcranExercice" as EExo
+boundary ":EcranRegle" as ERegle
+boundary ":EcranResultat" as ERes
+control ":CtrlNiveau" as C
+control ":CtrlRecompense" as R
+entity ":Niveau" as N
+entity ":ProgressionNiveau" as PN
+entity ":Partie" as P
+entity ":Exercice" as X
+entity ":Defi" as D
+entity ":Cours" as Co
+entity ":Reponse" as Rep
+entity ":Flashcard" as F
+entity ":Mot" as M
+entity ":Apprenant" as App
+entity ":Badge" as B
+entity ":BadgeObtenu" as BO
+
+== Choisir un niveau ==
+A -> ECarte : consulterCarteNiveaux()
+ECarte -> C : consulterCarteNiveaux()
+C -> N : listerNiveaux()
+N --> C : niveaux
+C -> PN : lireEtats()
+PN --> C : états, étoiles
+C --> ECarte : carte des niveaux
+ECarte --> A : niveaux (état, étoiles)
+
+A -> ECarte : choisirNiveau(numero)
+ECarte -> C : verifierAcces(numero)
+C -> PN : getEtat(numero)
+PN --> C : état
+
+alt niveau verrouillé
+  C --> ECarte : refus
+  ECarte --> A : niveau précédent à réussir
+else niveau débloqué ou terminé
+  C -> C : demarrerPartie(numero)
+  C -> N : getReglages()
+  N --> C : vies, chrono
+  C -> P ** : creer(niveau, vies)
+  C -> N : getMots()
+  N -> M : lire()
+  M --> N : mot
+  N --> C : mots
+  loop pour chaque mot sans flashcard
+    C -> F ** : creer(mot)
+  end
+  C -> EVoc : afficher(mots, vies, chrono)
+  EVoc --> A : flashcards du niveau
+
+  == Faire les exercices ==
+  A -> EVoc : lancerExercices()
+  EVoc -> C : lancerExercices()
+
+  loop pour chaque exercice, tant qu'il reste des vies
+    C -> X : getConsigne()
+    X --> C : consigne
+    C -> EExo : afficher(consigne)
+    EExo --> A : consigne
+    opt revoir la règle
+      A -> EExo : consulterRegle()
+      EExo -> C : consulterRegle()
+      C -> X : getCours()
+      X -> Co : lire()
+      Co --> X : contenu
+      X --> C : cours
+      C -> ERegle : afficher(cours)
+      ERegle --> A : cours
+    end
+    A -> EExo : repondre(valeur)
+    EExo -> C : corriger(valeur)
+    C -> X : verifier(valeur)
+    X --> C : correcte
+    C -> P : ajouterReponse(valeur, correcte)
+    P -> Rep ** : creer(exercice, valeur, correcte)
+    alt bonne réponse
+      C --> EExo : correct
+    else mauvaise réponse
+      C -> C : retirerVie()
+      C -> P : retirerVie()
+      P --> C : vies restantes
+      C --> EExo : correction, vies restantes
+    end
+    EExo --> A : résultat
+  end
+
+  == Fin de partie ==
+  alt plus de vies
+    C -> C : terminerPartie()
+    C -> P : cloturer(echec)
+    P --> C : score
+    C -> ERes : afficherResultat()
+    ERes --> A : partie perdue, score
+  else exercices terminés
+    C -> ERes : annoncerDefi()
+    ERes --> A : annonce du défi (boss)
+    A -> ERes : lancerDefi()
+    ERes -> C : lancerDefi()
+    C -> D : getExercices()
+    D --> C : exercices du défi
+    loop pour chaque question du défi
+      C -> X : getConsigne()
+      X --> C : consigne
+      C -> EExo : afficher(consigne)
+      EExo --> A : consigne
+      A -> EExo : repondre(valeur)
+      EExo -> C : corriger(valeur)
+      C -> X : verifier(valeur)
+      X --> C : correcte
+      C -> P : ajouterReponse(valeur, correcte)
+      P -> Rep ** : creer(exercice, valeur, correcte)
+      C --> EExo : correct ou correction
+      EExo --> A : résultat
+    end
+    C -> C : terminerPartie()
+    C -> D : getScoreMinimum()
+    D --> C : score minimum
+    alt score >= score minimum
+      C -> P : cloturer(reussite)
+      P --> C : score
+      C -> R : attribuerEtoiles()
+      R -> PN : terminer(etoiles, score)
+      C -> R : ajouterXP()
+      R -> App : ajouterXP(xp)
+      C -> R : majSerie()
+      R -> App : majSerie(date)
+      C -> R : debloquerNiveauSuivant()
+      R -> N : getSuivant()
+      N --> R : niveau suivant
+      R -> PN : debloquer(niveau suivant)
+      C -> R : verifierBadges()
+      R -> B : getObjectifs()
+      B --> R : objectifs
+      opt objectif d'un badge atteint
+        R -> BO ** : creer(badge, date)
+      end
+      R --> C : étoiles, XP, série, badge éventuel
+      C -> ERes : afficherResultat()
+      ERes --> A : récompenses, niveau suivant débloqué
+    else score insuffisant
+      C -> P : cloturer(echec)
+      P --> C : score
+      C -> ERes : afficherResultat()
+      ERes --> A : défi échoué, score
+    end
+  end
+end
+
+@enduml
+
+
+@startuml DSC_ReviserFlashcards
+title DSC - Réviser des flashcards
+skinparam shadowing false
+
+actor "Apprenant" as A
+boundary ":EcranRevision" as E
+boundary ":EcranBilan" as EB
+control ":CtrlRevision" as C
+entity ":Flashcard" as F
+entity ":Mot" as M
+
+A -> E : demarrerRevision()
+E -> C : selectionnerCartes()
+C -> F : listerARevoir(date)
+F --> C : cartes
+C --> E : nombre de cartes
+E --> A : nombre de cartes à revoir
+
+loop pour chaque carte
+  C -> F : getMot()
+  F -> M : lire()
+  M --> F : mot
+  F --> C : mot
+  C --> E : carteSuivante()
+  E --> A : mot (recto)
+  opt écouter la prononciation
+    A -> E : ecouterPrononciation()
+    E --> A : audio
+  end
+  A -> E : retournerCarte()
+  E --> A : traduction, exemple
+  A -> E : evaluer(su | aRevoir)
+  E -> C : enregistrerEvaluation()
+  C -> F : noter(resultat)
+  C -> C : programmerRevision()
+  C -> F : setProchaineRevision(date)
+end
+
+C -> C : etablirBilan()
+C -> EB : afficherBilan()
+EB --> A : bilan de la révision
+
+@enduml
+
+
+@startuml DSC_ConsulterUnCours
+title DSC - Consulter un cours
+skinparam shadowing false
+
+actor "Apprenant" as A
+boundary ":EcranLecons" as EL
+boundary ":EcranCours" as EC
+control ":CtrlLecons" as C
+entity ":Cours" as Co
+
+A -> EL : ouvrirLecons()
+EL -> C : listerCours()
+C -> Co : lister()
+Co --> C : cours
+C --> EL : cours
+EL --> A : cours de grammaire et de conjugaison
+
+A -> EL : choisirCours(titre)
+EL -> C : chargerCours(titre)
+C -> Co : lire(titre)
+Co --> C : contenu
+note right of Co
+  Polymorphisme : CoursGrammaire
+  renvoie la règle, CoursConjugaison
+  le temps et le tableau.
+end note
+C -> EC : afficher(cours)
+EC --> A : cours
+
+@enduml
+
+
+@startuml DSC_ConsulterHistorique
+title DSC - Consulter l'historique du vocabulaire
+skinparam shadowing false
+
+actor "Apprenant" as A
+boundary ":EcranHistorique" as EH
+boundary ":EcranDetailMot" as ED
+boundary ":EcranRevision" as ER
+control ":CtrlHistorique" as C
+control ":CtrlRevision" as CR
+entity ":Flashcard" as F
+entity ":Mot" as M
+entity ":Theme" as T
+
+A -> EH : consulterHistorique()
+EH -> C : classerParTheme()
+C -> F : listerCartes()
+F -> M : lire()
+M -> T : getNom()
+T --> M : thème
+M --> F : mot, thème
+F --> C : cartes
+C --> EH : mots classés
+EH --> A : mots appris classés par thème
+
+opt rechercher un mot
+  A -> EH : rechercherMot(texte)
+  EH -> C : rechercher(texte)
+  C -> F : filtrer(texte)
+  F --> C : cartes correspondantes
+  C --> EH : mots
+  EH --> A : mots correspondants
+end
+
+opt voir la maîtrise d'un mot
+  A -> ED : afficherMot(mot)
+  ED -> C : chargerDetail(mot)
+  C -> F : getSuivi(mot)
+  F --> C : maîtrise, réussites, échecs, prochaine révision
+  C --> ED : détail
+  ED --> A : détail du mot
+end
+
+opt réviser un thème
+  A -> EH : reviserTheme(theme)
+  EH -> CR : reviserTheme(theme)
+  CR -> F : listerParTheme(theme)
+  F --> CR : cartes
+  CR -> ER : afficher(premiere carte)
+  ER --> A : première carte du thème
+  ref over A, ER, CR, F : Réviser des flashcards
+end
+
+@enduml
+
+
+@startuml DSC_ConsulterProfil
+title DSC - Consulter son profil
+skinparam shadowing false
+
+actor "Apprenant" as A
+boundary ":EcranProfil" as E
+control ":CtrlProfil" as C
+entity ":Apprenant" as App
+entity ":BadgeObtenu" as BO
+entity ":Badge" as B
+
+A -> E : consulterProfil()
+E -> C : chargerProfil()
+C -> App : getProfil()
+App -> BO : lister()
+BO -> B : getNom()
+B --> BO : nom
+BO --> App : badges
+App --> C : rang, XP, série, badges
+C --> E : profil
+E --> A : rang, XP, série de jours, badges
+
+@enduml

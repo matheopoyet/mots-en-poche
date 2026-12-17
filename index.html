@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#4b3fd1" />
+    <link rel="icon" href="./icone-192.png" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <title>Mots en poche</title>
+    <script>
+      // Applique le thème avant le premier affichage (évite le flash). Même règle que src/lib/theme.ts.
+      (function () {
+        var choix = null;
+        try { choix = localStorage.getItem('theme'); } catch (e) {}
+        var sombre = choix === 'sombre' || (choix !== 'clair' && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.theme = sombre ? 'sombre' : 'clair';
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="racine"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

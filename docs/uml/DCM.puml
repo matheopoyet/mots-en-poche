@@ -1,0 +1,186 @@
+@startuml DCM
+title Application d'apprentissage de l'anglais - Diagramme de classes métier
+
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam nodesep 40
+skinparam ranksep 60
+hide empty members
+hide circle
+
+' ===================== Énumérations =====================
+enum Domaine {
+  VOCABULAIRE
+  GRAMMAIRE
+  CONJUGAISON
+}
+
+enum Maitrise {
+  NOUVEAU
+  A_REVOIR
+  EN_COURS
+  MAITRISE
+}
+
+enum EtatNiveau {
+  VERROUILLE
+  DEBLOQUE
+  TERMINE
+}
+
+' ===================== Apprenant et récompenses =====================
+class Apprenant {
+  pseudo : String
+  xpTotal : int
+  rang : String
+  serieJours : int
+  dernierJourActif : Date
+}
+
+class Badge {
+  nom : String
+  description : String
+  objectif : String
+}
+
+class BadgeObtenu {
+  dateObtention : Date
+}
+
+' ===================== Parcours à niveaux =====================
+class Niveau {
+  numero : int
+  difficulte : int
+  nbVies : int
+  dureeChrono : int
+}
+
+class ProgressionNiveau {
+  etat : EtatNiveau
+  etoiles : int
+  meilleurScore : int
+}
+
+class Partie {
+  date : DateTime
+  viesRestantes : int
+  score : int
+  xpGagnes : int
+  reussie : boolean
+}
+
+class Reponse {
+  valeur : String
+  correcte : boolean
+}
+
+class Defi {
+  scoreMinimum : int
+  dureeChrono : int
+}
+
+' ===================== Exercices =====================
+abstract class Exercice {
+  consigne : String
+  domaine : Domaine
+  xpRecompense : int
+}
+
+class QCM {
+  choix : String [2..*]
+  bonneReponse : String
+}
+
+class AssociationPaires {
+  paires : String [2..*]
+}
+
+class PhraseATrous {
+  phrase : String
+  motAttendu : String
+}
+
+class Traduction {
+  texteSource : String
+  reponsesAcceptees : String [1..*]
+}
+
+class ComprehensionOrale {
+  transcription : String
+}
+
+' ===================== Leçons =====================
+abstract class Cours {
+  titre : String
+  contenu : String
+}
+
+class CoursGrammaire {
+  regle : String
+}
+
+class CoursConjugaison {
+  temps : String
+  tableau : String
+}
+
+' ===================== Vocabulaire =====================
+class Theme {
+  nom : String
+}
+
+class Mot {
+  anglais : String
+  francais : String
+  exemple : String
+}
+
+class Flashcard {
+  maitrise : Maitrise
+  prochaineRevision : Date
+  palier : int
+  nbReussites : int
+  nbEchecs : int
+}
+
+' ===================== Associations =====================
+Apprenant "1" *-- "0..*" BadgeObtenu
+BadgeObtenu "0..*" --> "1" Badge
+
+Apprenant "1" *-- "0..*" ProgressionNiveau
+ProgressionNiveau "0..*" --> "1" Niveau
+
+Apprenant "1" -- "0..*" Partie : joue >
+Partie "0..*" --> "1" Niveau
+Partie "1" *-- "0..*" Reponse
+Reponse "0..*" --> "1" Exercice
+
+Niveau "0..1" --> "0..1" Niveau : suivant >
+Niveau "1" *-- "1..*" Exercice
+Niveau "1" *-- "1" Defi
+Defi "0..1" o-- "1..*" Exercice
+
+Exercice <|-- QCM
+Exercice <|-- AssociationPaires
+Exercice <|-- PhraseATrous
+Exercice <|-- Traduction
+Exercice <|-- ComprehensionOrale
+
+Cours <|-- CoursGrammaire
+Cours <|-- CoursConjugaison
+Exercice "0..*" -right-> "0..1" Cours : règle à revoir >
+
+Niveau "1" o-- "1..*" Mot : introduit >
+Exercice "0..*" --> "0..*" Mot : porte sur >
+Theme "1" o-- "0..*" Mot : classe >
+
+Apprenant "1" *-- "0..*" Flashcard
+Flashcard "0..*" --> "1" Mot
+
+note bottom of Flashcard
+  Carte d'un mot pour un apprenant.
+  L'historique = ses flashcards,
+  regroupées par thème du mot.
+end note
+
+@enduml

@@ -1,0 +1,150 @@
+@startuml DSS_JouerUnNiveau
+title DSS - Jouer un niveau
+
+skinparam shadowing false
+
+actor "Apprenant" as A
+participant ":Système" as S
+
+A -> S : consulterCarteNiveaux()
+S --> A : niveaux (état, étoiles)
+
+A -> S : choisirNiveau(numero)
+
+alt niveau verrouillé
+  S --> A : refus : niveau précédent à réussir
+else niveau débloqué ou terminé
+  S --> A : mots du niveau (flashcards), vies, chrono
+
+  A -> S : lancerExercices()
+
+  loop pour chaque exercice, tant qu'il reste des vies
+    S --> A : consigne de l'exercice
+    opt revoir la règle
+      A -> S : consulterRegle()
+      S --> A : cours lié à l'exercice
+    end
+    A -> S : repondre(valeur)
+    alt bonne réponse
+      S --> A : correct
+    else mauvaise réponse
+      S --> A : correction, vies restantes
+    end
+  end
+
+  alt plus de vies
+    S --> A : partie perdue, score
+  else exercices terminés
+    S --> A : annonce du défi (boss)
+    A -> S : lancerDefi()
+    loop pour chaque question du défi
+      S --> A : consigne
+      A -> S : repondre(valeur)
+      S --> A : correct ou correction
+    end
+    alt score >= score minimum
+      S --> A : étoiles, XP, série, niveau suivant débloqué
+      opt objectif d'un badge atteint
+        S --> A : badge obtenu
+      end
+    else score insuffisant
+      S --> A : défi échoué, score
+    end
+  end
+end
+
+@enduml
+
+
+@startuml DSS_ReviserFlashcards
+title DSS - Réviser des flashcards
+
+skinparam shadowing false
+
+actor "Apprenant" as A
+participant ":Système" as S
+
+A -> S : demarrerRevision()
+S --> A : nombre de cartes à revoir
+
+loop pour chaque carte
+  S --> A : mot (recto)
+  opt écouter la prononciation
+    A -> S : ecouterPrononciation()
+    S --> A : audio
+  end
+  A -> S : retournerCarte()
+  S --> A : traduction, exemple
+  A -> S : evaluer(su | aRevoir)
+  S --> A : carte suivante, prochaine révision programmée
+end
+
+S --> A : bilan de la révision
+
+@enduml
+
+
+@startuml DSS_ConsulterUnCours
+title DSS - Consulter un cours
+
+skinparam shadowing false
+
+actor "Apprenant" as A
+participant ":Système" as S
+
+A -> S : ouvrirLecons()
+S --> A : cours de grammaire et de conjugaison
+
+A -> S : choisirCours(titre)
+
+alt cours de grammaire
+  S --> A : contenu, règle
+else cours de conjugaison
+  S --> A : contenu, temps, tableau
+end
+
+@enduml
+
+
+@startuml DSS_ConsulterHistorique
+title DSS - Consulter l'historique du vocabulaire
+
+skinparam shadowing false
+
+actor "Apprenant" as A
+participant ":Système" as S
+
+A -> S : consulterHistorique()
+S --> A : mots appris classés par thème
+
+opt rechercher un mot
+  A -> S : rechercherMot(texte)
+  S --> A : mots correspondants
+end
+
+opt voir la maîtrise d'un mot
+  A -> S : afficherMot(mot)
+  S --> A : maîtrise, réussites, échecs, prochaine révision
+end
+
+opt réviser un thème
+  A -> S : reviserTheme(theme)
+  S --> A : première carte du thème
+  ref over A, S : Réviser des flashcards
+end
+
+@enduml
+
+
+@startuml DSS_ConsulterProfil
+title DSS - Consulter son profil
+
+skinparam shadowing false
+
+actor "Apprenant" as A
+participant ":Système" as S
+
+A -> S : consulterProfil()
+S --> A : rang, XP, série de jours, badges
+
+@enduml

@@ -1,0 +1,280 @@
+@startuml DCP_JouerUnNiveau
+title DCP - Jouer un niveau
+
+skinparam shadowing false
+skinparam nodesep 30
+skinparam ranksep 60
+skinparam class {
+  BackgroundColor<<dialogue>> #E3F2FD
+  BackgroundColor<<controle>> #FFF3E0
+  BackgroundColor<<entite>> #E8F5E9
+}
+allowmixing
+hide circle
+hide empty members
+hide <<entite>> members
+
+actor "Apprenant" as A
+
+class EcranCarteNiveaux <<dialogue>> {
+  consulterCarteNiveaux()
+  choisirNiveau(numero)
+}
+class EcranVocabulaire <<dialogue>> {
+  lancerExercices()
+}
+class EcranExercice <<dialogue>> {
+  repondre(valeur)
+  consulterRegle()
+}
+class EcranRegle <<dialogue>> {
+  afficher(cours)
+}
+class EcranResultat <<dialogue>> {
+  lancerDefi()
+  afficherResultat()
+}
+class CtrlNiveau <<controle>> {
+  verifierAcces(numero)
+  demarrerPartie(numero)
+  corriger(valeur)
+  retirerVie()
+  lancerDefi()
+  terminerPartie()
+}
+class CtrlRecompense <<controle>> {
+  attribuerEtoiles()
+  ajouterXP()
+  majSerie()
+  verifierBadges()
+  debloquerNiveauSuivant()
+}
+class Apprenant <<entite>>
+class Niveau <<entite>>
+class ProgressionNiveau <<entite>>
+class Partie <<entite>>
+class Reponse <<entite>>
+class Exercice <<entite>>
+class Defi <<entite>>
+class Cours <<entite>>
+class Mot <<entite>>
+class Flashcard <<entite>>
+class Badge <<entite>>
+class BadgeObtenu <<entite>>
+
+A -- EcranCarteNiveaux
+A -- EcranVocabulaire
+A -- EcranExercice
+A -- EcranRegle
+A -- EcranResultat
+EcranCarteNiveaux -- CtrlNiveau
+EcranVocabulaire -- CtrlNiveau
+EcranExercice -- CtrlNiveau
+EcranRegle -- CtrlNiveau
+EcranResultat -- CtrlNiveau
+CtrlNiveau -- CtrlRecompense
+CtrlNiveau -- Niveau
+CtrlNiveau -- ProgressionNiveau
+CtrlNiveau -- Partie
+CtrlNiveau -- Flashcard
+CtrlNiveau -- Exercice
+CtrlNiveau -- Defi
+CtrlRecompense -- Niveau
+CtrlRecompense -- Apprenant
+CtrlRecompense -- ProgressionNiveau
+CtrlRecompense -- Badge
+CtrlRecompense -- BadgeObtenu
+Niveau "1" *-- "1..*" Exercice
+Niveau "1" *-- "1" Defi
+Niveau "1" o-- "1..*" Mot
+Partie "1" *-- "0..*" Reponse
+Reponse "0..*" --> "1" Exercice
+Exercice "0..*" --> "0..1" Cours
+Defi "0..1" o-- "1..*" Exercice
+Flashcard "0..*" --> "1" Mot
+Apprenant "1" *-- "0..*" BadgeObtenu
+BadgeObtenu "0..*" --> "1" Badge
+
+@enduml
+
+@startuml DCP_ReviserFlashcards
+title DCP - Réviser des flashcards
+
+skinparam shadowing false
+skinparam nodesep 30
+skinparam ranksep 60
+skinparam class {
+  BackgroundColor<<dialogue>> #E3F2FD
+  BackgroundColor<<controle>> #FFF3E0
+  BackgroundColor<<entite>> #E8F5E9
+}
+allowmixing
+hide circle
+hide empty members
+hide <<entite>> members
+
+actor "Apprenant" as A
+
+class EcranRevision <<dialogue>> {
+  demarrerRevision()
+  ecouterPrononciation()
+  retournerCarte()
+  evaluer(su | aRevoir)
+}
+class EcranBilan <<dialogue>> {
+  afficherBilan()
+}
+class CtrlRevision <<controle>> {
+  selectionnerCartes()
+  carteSuivante()
+  enregistrerEvaluation()
+  programmerRevision()
+  etablirBilan()
+}
+class Apprenant <<entite>>
+class Flashcard <<entite>>
+class Mot <<entite>>
+
+A -- EcranRevision
+A -- EcranBilan
+EcranRevision -- CtrlRevision
+EcranBilan -- CtrlRevision
+CtrlRevision -- Flashcard
+Apprenant "1" *-- "0..*" Flashcard
+Flashcard "0..*" --> "1" Mot
+
+@enduml
+
+@startuml DCP_ConsulterUnCours
+title DCP - Consulter un cours
+
+skinparam shadowing false
+skinparam nodesep 30
+skinparam ranksep 60
+skinparam class {
+  BackgroundColor<<dialogue>> #E3F2FD
+  BackgroundColor<<controle>> #FFF3E0
+  BackgroundColor<<entite>> #E8F5E9
+}
+allowmixing
+hide circle
+hide empty members
+hide <<entite>> members
+
+actor "Apprenant" as A
+
+class EcranLecons <<dialogue>> {
+  ouvrirLecons()
+  choisirCours(titre)
+}
+class EcranCours <<dialogue>> {
+  afficher(cours)
+}
+class CtrlLecons <<controle>> {
+  listerCours()
+  chargerCours(titre)
+}
+class Cours <<entite>>
+class CoursGrammaire <<entite>>
+class CoursConjugaison <<entite>>
+
+A -- EcranLecons
+A -- EcranCours
+EcranLecons -- CtrlLecons
+EcranCours -- CtrlLecons
+CtrlLecons -- Cours
+Cours <|-- CoursGrammaire
+Cours <|-- CoursConjugaison
+
+@enduml
+
+@startuml DCP_ConsulterHistorique
+title DCP - Consulter l'historique du vocabulaire
+
+skinparam shadowing false
+skinparam nodesep 30
+skinparam ranksep 60
+skinparam class {
+  BackgroundColor<<dialogue>> #E3F2FD
+  BackgroundColor<<controle>> #FFF3E0
+  BackgroundColor<<entite>> #E8F5E9
+}
+allowmixing
+hide circle
+hide empty members
+hide <<entite>> members
+
+actor "Apprenant" as A
+
+class EcranHistorique <<dialogue>> {
+  consulterHistorique()
+  rechercherMot(texte)
+  reviserTheme(theme)
+}
+class EcranDetailMot <<dialogue>> {
+  afficherMot(mot)
+}
+class EcranRevision <<dialogue>>
+class CtrlHistorique <<controle>> {
+  classerParTheme()
+  rechercher(texte)
+  chargerDetail(mot)
+}
+class CtrlRevision <<controle>> {
+  reviserTheme(theme)
+}
+class Apprenant <<entite>>
+class Flashcard <<entite>>
+class Mot <<entite>>
+class Theme <<entite>>
+
+A -- EcranHistorique
+A -- EcranDetailMot
+A -- EcranRevision
+EcranHistorique -- CtrlHistorique
+EcranDetailMot -- CtrlHistorique
+EcranHistorique -- CtrlRevision
+EcranRevision -- CtrlRevision
+CtrlHistorique -- Flashcard
+CtrlRevision -- Flashcard
+Apprenant "1" *-- "0..*" Flashcard
+Flashcard "0..*" --> "1" Mot
+Theme "1" o-- "0..*" Mot
+
+@enduml
+
+@startuml DCP_ConsulterProfil
+title DCP - Consulter son profil
+
+skinparam shadowing false
+skinparam nodesep 30
+skinparam ranksep 60
+skinparam class {
+  BackgroundColor<<dialogue>> #E3F2FD
+  BackgroundColor<<controle>> #FFF3E0
+  BackgroundColor<<entite>> #E8F5E9
+}
+allowmixing
+hide circle
+hide empty members
+hide <<entite>> members
+
+actor "Apprenant" as A
+
+class EcranProfil <<dialogue>> {
+  consulterProfil()
+}
+class CtrlProfil <<controle>> {
+  chargerProfil()
+}
+class Apprenant <<entite>>
+class BadgeObtenu <<entite>>
+class Badge <<entite>>
+
+A -- EcranProfil
+EcranProfil -- CtrlProfil
+CtrlProfil -- Apprenant
+Apprenant "1" *-- "0..*" BadgeObtenu
+BadgeObtenu "0..*" --> "1" Badge
+
+@enduml
