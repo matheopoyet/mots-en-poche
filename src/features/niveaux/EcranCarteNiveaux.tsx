@@ -1,5 +1,7 @@
+import { useEffect, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { base } from '../../db/schema';
+import type { Niveau, Partie } from '../../db/types';
 import { jourDe } from '../../lib/dates';
 import { Rappel } from '../sauvegarde/Rappel';
 import { THEMES } from '../catalogue/mots';
@@ -7,49 +9,82 @@ import { NIVEAUX } from '../catalogue/niveaux';
 import { Etoiles } from './Etoiles';
 import { Cadenas, Coche, iconeDuTheme } from './icones';
 import { bilan, etatsDesNiveaux, type EtatNiveau } from './progression';
-import type { Niveau } from '../../db/types';
 
-// Le chemin serpente : hauteur d'un niveau (px) et position horizontale (%) selon le rang.
-const LIGNE = 140;
+// Le chemin serpente sur toute la carte. Distances en px ; position horizontale en % selon le rang.
+const BANDEAU = 72;
+const ECART = 20;
+const LIGNE = 168;
+const ECART_FERME = 24;
 const X = [50, 24, 50, 76];
+// Nombre de thèmes ouverts au départ : celui en cours et les deux suivants.
+const OUVERTS_AU_DEPART = 3;
 
 interface Pas {
   n: Niveau;
   etat: EtatNiveau;
 }
 
-const position = (rang: number) => ({ x: X[rang % X.length]!, y: LIGNE * rang + LIGNE / 2 });
-
-function Trace({ pas }: { pas: Pas[] }) {
-  return (
-    <svg className="chemin-trace" viewBox={`0 0 100 ${LIGNE * pas.length}`} preserveAspectRatio="none" aria-hidden="true">
-      {pas.slice(1).map((suivant, i) => {
-        const a = position(i);
-        const b = position(i + 1);
-        const milieu = (a.y + b.y) / 2;
-        return (
-          <path
-            key={suivant.n.numero}
-            className={suivant.etat.etat === 'VERROUILLE' ? undefined : 'fait'}
-            d={`M${a.x} ${a.y} C${a.x} ${milieu} ${b.x} ${milieu} ${b.x} ${b.y}`}
-          />
-        );
-      })}
-    </svg>
-  );
+interface Noeud extends Pas {
+  x: number;
+  y: number;
 }
 
 export function EcranCarteNiveaux() {
   const parties = useLiveQuery(() => base.parties.toArray());
   if (!parties) return <h1>Niveaux</h1>;
+  return <Carte parties={parties} />;
+}
+
+function Carte({ parties }: { parties: Partie[] }) {
   const etats = etatsDesNiveaux(NIVEAUX, parties);
   const total = bilan(parties, jourDe(new Date()));
   const enCours = parties.find((p) => !p.finie);
-  // Le thème ouvert : celui de la partie en cours, sinon du premier niveau à réussir.
+  // Le niveau mis en avant : celui de la partie en cours, sinon le premier à réussir.
   const actuel =
     NIVEAUX.find((n) => n.numero === enCours?.niveau) ??
     NIVEAUX.find((_, i) => etats[i]!.etat !== 'TERMINE') ??
     NIVEAUX.at(-1)!;
+  const rangActuel = THEMES.findIndex((t) => t.id === actuel.themeId);
+
+  const [ouverts, setOuverts] = useState(
+    () => new Set(THEMES.slice(rangActuel, rangActuel + OUVERTS_AU_DEPART).map((t) => t.id)),
+  );
+  const basculer = (id: string) =>
+    setOuverts((avant) => {
+      const apres = new Set(avant);
+      if (!apres.delete(id)) apres.add(id);
+      return apres;
+    });
+
+  // Au retour sur la carte, on se place sur le niveau à jouer (après l'effet de remontée de l'application).
+  useEffect(() => {
+    if (actuel.numero === 1) return;
+    const minuteur = setTimeout(() => document.getElementById('niveau-actuel')?.scrollIntoView({ block: 'center' }), 0);
+    return () => clearTimeout(minuteur);
+  }, [actuel.numero]);
+
+  // Mise en page : on empile bandeaux et niveaux, le chemin passe d'un niveau visible au suivant.
+  let y = 0;
+  let rang = 0;
+  const blocs = THEMES.map((theme) => {
+    const pas: Pas[] = NIVEAUX.flatMap((n, i) => (n.themeId === theme.id ? [{ n, etat: etats[i]! }] : []));
+    const haut = y;
+    const ouvert = ouverts.has(theme.id);
+    const noeuds: Noeud[] = [];
+    y += BANDEAU;
+    if (ouvert) {
+      y += ECART;
+      for (const p of pas) {
+        noeuds.push({ ...p, x: X[rang++ % X.length]!, y: y + LIGNE / 2 });
+        y += LIGNE;
+      }
+    } else {
+      y += ECART_FERME;
+    }
+    return { theme, pas, haut, ouvert, noeuds };
+  });
+  const hauteur = y;
+  const points = blocs.flatMap((b) => b.noeuds);
 
   return (
     <>
@@ -59,27 +94,44 @@ export function EcranCarteNiveaux() {
         <span className="pastille">série de {total.serie} {total.serie > 1 ? 'jours' : 'jour'}</span>
       </p>
       <Rappel />
-      {THEMES.map((theme) => {
-        const pas: Pas[] = NIVEAUX.flatMap((n, i) => (n.themeId === theme.id ? [{ n, etat: etats[i]! }] : []));
-        const reussis = pas.filter(({ etat }) => etat.etat === 'TERMINE').length;
-        const ferme = pas[0]!.etat.etat === 'VERROUILLE';
-        return (
-          <details key={theme.id} className={`theme-niveaux${ferme ? ' ferme' : ''}`} open={theme.id === actuel.themeId}>
-            <summary>
-              <span className="theme-icone" aria-hidden="true">{iconeDuTheme(theme.id)}</span>
-              <span className="theme-texte">
-                <h2>{theme.nom}</h2>
-                <span className="discret">{reussis} / {pas.length} réussis</span>
-                <span className="theme-barre" aria-hidden="true"><i style={{ width: `${(reussis / pas.length) * 100}%` }} /></span>
-              </span>
-            </summary>
-            <ul className="chemin" style={{ height: LIGNE * pas.length }}>
-              <Trace pas={pas} />
-              {pas.map(({ n, etat }, rang) => {
-                const { x, y } = position(rang);
+      <div className="carte-chemin" style={{ height: hauteur }}>
+        <svg className="chemin-trace" viewBox={`0 0 100 ${hauteur}`} preserveAspectRatio="none" aria-hidden="true">
+          {points.slice(1).map((suivant, i) => {
+            const a = points[i]!;
+            const milieu = (a.y + suivant.y) / 2;
+            return (
+              <path
+                key={suivant.n.numero}
+                className={suivant.etat.etat === 'VERROUILLE' ? undefined : 'fait'}
+                d={`M${a.x} ${a.y} C${a.x} ${milieu} ${suivant.x} ${milieu} ${suivant.x} ${suivant.y}`}
+              />
+            );
+          })}
+        </svg>
+        {blocs.map(({ theme, pas, haut, ouvert, noeuds }) => {
+          const reussis = pas.filter(({ etat }) => etat.etat === 'TERMINE').length;
+          const ferme = pas[0]!.etat.etat === 'VERROUILLE';
+          return (
+            <section key={theme.id} aria-label={theme.nom}>
+              <h2 className="bandeau-titre" style={{ top: haut, height: BANDEAU }}>
+                <button
+                  type="button"
+                  className={`bandeau${ferme ? ' ferme' : ''}`}
+                  aria-expanded={ouvert}
+                  onClick={() => basculer(theme.id)}
+                >
+                  <span className="theme-icone" aria-hidden="true">{iconeDuTheme(theme.id)}</span>
+                  <span className="theme-texte">
+                    <span className="theme-nom">{theme.nom}</span>
+                    <span className="discret">{reussis} / {pas.length} réussis</span>
+                    <span className="theme-barre" aria-hidden="true"><i style={{ width: `${(reussis / pas.length) * 100}%` }} /></span>
+                  </span>
+                </button>
+              </h2>
+              {noeuds.map(({ n, etat, x, y: cy }) => {
                 const estActuel = n.numero === actuel.numero;
                 return (
-                  <li key={n.numero} className="pas" style={{ left: `${x}%`, top: y }}>
+                  <div key={n.numero} className="pas" style={{ left: `${x}%`, top: cy }} id={estActuel ? 'niveau-actuel' : undefined}>
                     <div className="pas-noeud">
                       {estActuel && <span className="bulle">{enCours?.niveau === n.numero ? 'Reprendre' : 'Commencer'}</span>}
                       {etat.etat === 'VERROUILLE' ? (
@@ -103,13 +155,13 @@ export function EcranCarteNiveaux() {
                       )}
                       {etat.etat === 'VERROUILLE' && <span className="discret">Niveau {n.numero}</span>}
                     </div>
-                  </li>
+                  </div>
                 );
               })}
-            </ul>
-          </details>
-        );
-      })}
+            </section>
+          );
+        })}
+      </div>
     </>
   );
 }

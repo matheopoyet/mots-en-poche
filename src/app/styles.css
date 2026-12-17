@@ -131,19 +131,19 @@ summary { min-height: 2.75rem; display: flex; align-items: center; cursor: point
 /* Carte des niveaux : un bandeau repliable par thème, puis un chemin qui serpente. */
 .pastilles { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 1.25rem; }
 .pastille { background: var(--doux); color: var(--accent); border-radius: 99px; padding: 0.3rem 0.8rem; font-size: 0.85rem; font-weight: 700; }
-.theme-niveaux { margin-bottom: 0.75rem; }
-.theme-niveaux summary { list-style: none; display: flex; align-items: center; gap: 0.75rem; min-height: 4.5rem; padding: 0.75rem 0.9rem; background: var(--surface); border: 1px solid var(--bord); border-radius: 1.25rem; transition: background-color 0.15s ease; }
-.theme-niveaux summary::-webkit-details-marker { display: none; }
-.theme-niveaux summary::after { content: ''; width: 0.55rem; height: 0.55rem; margin-left: auto; flex: none; border: solid var(--discret); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform 0.2s ease; }
-.theme-niveaux[open] summary::after { transform: rotate(-135deg); }
-.theme-niveaux.ferme summary { background: color-mix(in srgb, var(--surface) 60%, var(--fond)); }
+.carte-chemin { position: relative; }
+.bandeau-titre { position: absolute; left: 0; right: 0; margin: 0; font-size: inherit; }
+.bandeau { display: flex; align-items: center; gap: 0.75rem; width: 100%; height: 100%; padding: 0.75rem 0.9rem; text-align: left; background: var(--surface); border: 1px solid var(--bord); border-radius: 1.25rem; }
+.bandeau::after { content: ''; width: 0.55rem; height: 0.55rem; margin-left: auto; flex: none; border: solid var(--discret); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform 0.2s ease; }
+.bandeau[aria-expanded='true']::after { transform: rotate(-135deg); }
+.bandeau.ferme { background: color-mix(in srgb, var(--surface) 60%, var(--fond)); }
 .theme-icone { display: grid; place-items: center; flex: none; width: 2.6rem; height: 2.6rem; border-radius: 0.9rem; background: var(--doux); font-size: 1.35rem; }
 .theme-texte { display: grid; gap: 0.1rem; min-width: 0; }
-.theme-texte h2 { margin: 0; font-size: 1rem; }
-.theme-texte span { font-size: 0.8rem; }
+.theme-nom { font-size: 1rem; font-weight: 700; color: var(--texte); }
+.theme-texte > span { font-size: 0.8rem; }
+.theme-texte > .theme-nom { font-size: 1rem; }
 .theme-barre { width: 7rem; height: 0.3rem; margin-top: 0.3rem; border-radius: 99px; background: var(--doux); overflow: hidden; }
 .theme-barre i { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
-.chemin { position: relative; list-style: none; margin: 0; padding: 0; }
 .chemin-trace { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .chemin-trace path { fill: none; stroke: var(--doux2); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 1 12; vector-effect: non-scaling-stroke; }
 .chemin-trace path.fait { stroke: var(--fini); stroke-dasharray: none; }
