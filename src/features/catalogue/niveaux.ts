@@ -1,5 +1,6 @@
 import type { Domaine, Exercice, Mot, Niveau } from '../../db/types';
 import { MOTS, THEMES } from './mots';
+import { CONJUGAISON, GRAMMAIRE } from './questions';
 
 type Manuel = [coursId: string, phrase: string, reponse: string, autres: string[]];
 
@@ -73,7 +74,7 @@ function exercicesDeVocabulaire(mots: Mot[], rang: number, numero: number): Exer
       ...commun(`trad${i}`, 'Écris ce mot en anglais.', [mot(i)]),
       type: 'Traduction',
       texteSource: mot(i).francais,
-      reponsesAcceptees: [mot(i).anglais],
+      reponsesAcceptees: [mot(i).anglais, ...(mot(i).autres ?? [])].flatMap((r) => [r, `to ${r}`]),
     });
   }
   for (const i of plan.ecoutes) {
@@ -86,12 +87,37 @@ function exercicesDeVocabulaire(mots: Mot[], rang: number, numero: number): Exer
   return liste;
 }
 
-export const NIVEAUX: Niveau[] = THEMES.map((theme, index) => {
+const PAR_NIVEAU = 8;
+
+/** Découpe un thème en groupes de 8 ; le dernier se complète avec les premiers mots du thème, à revoir. */
+function groupes(mots: Mot[]): Mot[][] {
+  return Array.from({ length: Math.ceil(mots.length / PAR_NIVEAU) }, (_, g) =>
+    Array.from({ length: PAR_NIVEAU }, (_, i) => mots[(g * PAR_NIVEAU + i) % mots.length]!),
+  );
+}
+
+/** Les niveaux 1 à 6 gardent leurs questions ; les suivants tournent dans la banque. */
+function regles(index: number): Manuel[] {
+  if (index < REGLES.length) return REGLES[index]!;
+  const debut = (index - REGLES.length) * 2;
+  return [GRAMMAIRE, CONJUGAISON].flatMap((banque) =>
+    [0, 1].map((d): Manuel => {
+      const q = banque[(debut + d) % banque.length]!;
+      return [q.coursId, q.phrase, q.reponse, q.autres];
+    }),
+  );
+}
+
+const DECOUPAGE = THEMES.flatMap((theme) =>
+  groupes(MOTS.filter((m) => m.themeId === theme.id)).map((mots) => ({ theme, mots })),
+);
+
+export const NIVEAUX: Niveau[] = DECOUPAGE.map(({ theme, mots }, index) => {
   const numero = index + 1;
-  const rang = Math.floor(index / 2);
-  const mots = MOTS.filter((m) => m.themeId === theme.id);
+  // La difficulté monte jusqu'au niveau 5, puis reste au maximum.
+  const rang = Math.min(Math.floor(index / 2), PLANS.length - 1);
   const vocabulaire = exercicesDeVocabulaire(mots, rang, numero);
-  const regles: Exercice[] = REGLES[index]!.map(([coursId, phrase, reponse, autres], i) => ({
+  const questions: Exercice[] = regles(index).map(([coursId, phrase, reponse, autres], i) => ({
     id: `n${numero}-regle${i}`,
     consigne: phrase,
     domaine: i < 2 ? 'GRAMMAIRE' : 'CONJUGAISON',
@@ -100,19 +126,20 @@ export const NIVEAUX: Niveau[] = THEMES.map((theme, index) => {
     coursId,
     type: 'QCM',
     bonneReponse: reponse,
-    choix: [reponse, ...autres],
+    // La place de la bonne réponse change d'une question à l'autre.
+    choix: [...autres.slice(0, (numero + i) % 3), reponse, ...autres.slice((numero + i) % 3)],
   }));
-  const { nbVies, dureeChrono, scoreMinimum } = REGLAGES[index]!;
+  const { nbVies, dureeChrono, scoreMinimum } = REGLAGES[Math.min(index, REGLAGES.length - 1)]!;
   return {
     numero,
-    difficulte: numero,
+    difficulte: Math.min(numero, REGLAGES.length),
     nbVies,
     dureeChrono,
     themeId: theme.id,
     motIds: mots.map((m) => m.id),
-    exercices: [...vocabulaire, ...regles],
+    exercices: [...vocabulaire, ...questions],
     defi: {
-      exerciceIds: [vocabulaire.at(-1)!, vocabulaire.at(-2)!, vocabulaire[0]!, regles[1]!, regles[3]!].map((e) => e.id),
+      exerciceIds: [vocabulaire.at(-1)!, vocabulaire.at(-2)!, vocabulaire[0]!, questions[1]!, questions[3]!].map((e) => e.id),
       scoreMinimum,
       dureeChrono: dureeChrono - 5,
     },

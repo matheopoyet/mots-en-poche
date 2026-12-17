@@ -11,7 +11,7 @@ export interface Badge {
 export const BADGES: Badge[] = [
   { id: 'premier', nom: 'Premiers pas', objectif: 'Réussir un niveau' },
   { id: 'moitie', nom: 'À mi-chemin', objectif: 'Réussir 3 niveaux différents' },
-  { id: 'complet', nom: 'Parcours complet', objectif: 'Réussir les 6 niveaux' },
+  { id: 'complet', nom: 'Sur la lancée', objectif: 'Réussir 6 niveaux différents' },
   { id: 'sansFaute', nom: 'Sans faute', objectif: 'Faire 100 % à un défi' },
   { id: 'regulier', nom: 'Régulier', objectif: 'Réussir un niveau 3 jours de suite' },
   { id: 'assidu', nom: 'Assidu', objectif: 'Réussir un niveau 7 jours de suite' },

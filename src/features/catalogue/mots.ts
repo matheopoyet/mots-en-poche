@@ -1,7 +1,12 @@
 import type { Mot, Theme } from '../../db/types';
+import { ARTICLE } from './vocabulaire/article';
+import type { Liste } from './vocabulaire/liste';
+import { METIERS } from './vocabulaire/metiers';
+import { NOTES } from './vocabulaire/notes';
+import { TOEIC } from './vocabulaire/toeic';
 
 // Une ligne par mot : anglais | français | phrase d'exemple contenant le mot tel quel.
-const LISTES: [id: string, nom: string, mots: string][] = [
+const DEPART: Liste[] = [
   ['famille', 'La famille', `
 mother|mère|My mother is a nurse.
 father|père|His father cooks very well.
@@ -58,14 +63,23 @@ struggle|avoir du mal|Many students struggle with grammar.
 thoughtful|attentionné|It was very thoughtful of you.`],
 ];
 
+// Les thèmes de départ, puis les notes personnelles. L'ordre fixe celui des niveaux.
+const LISTES: Liste[] = [...DEPART, ...TOEIC, ...NOTES, ...ARTICLE, ...METIERS];
+
 export const THEMES: Theme[] = LISTES.map(([id, nom]) => ({ id, nom }));
+
+/** Phrase ou traduction déjà prise par un mot de départ : le premier arrivé est gardé. */
+const vus = new Set<string>();
 
 export const MOTS: Mot[] = LISTES.flatMap(([themeId, , texte]) =>
   texte
     .trim()
     .split('\n')
-    .map((ligne) => {
-      const [anglais, francais, exemple] = ligne.split('|') as [string, string, string];
-      return { id: `${themeId}-${anglais}`, themeId, anglais, francais, exemple };
+    .flatMap((ligne) => {
+      const [anglais, francais, exemple, autres] = ligne.trim().split('|') as [string, string, string, string?];
+      const cle = anglais.toLowerCase();
+      if (vus.has(cle)) return [];
+      vus.add(cle);
+      return [{ id: `${themeId}-${anglais}`, themeId, anglais, francais, exemple, autres: autres?.split(',') }];
     }),
 );

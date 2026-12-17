@@ -7,10 +7,22 @@ const uniques = (liste: string[]) => new Set(liste).size === liste.length;
 const exercices = NIVEAUX.flatMap((n) => n.exercices);
 
 describe('catalogue de départ', () => {
-  it('contient 6 thèmes de 8 mots et 12 cours', () => {
-    expect(THEMES).toHaveLength(6);
-    expect(MOTS).toHaveLength(48);
-    expect(COURS).toHaveLength(12);
+  it('garde les 6 thèmes de départ en tête et contient 20 cours', () => {
+    expect(THEMES.slice(0, 6).map((t) => t.id)).toEqual(['famille', 'nourriture', 'maison', 'voyages', 'travail', 'idees']);
+    expect(COURS).toHaveLength(20);
+  });
+  it('fait passer chaque mot par au moins un niveau', () => {
+    const joues = new Set(NIVEAUX.flatMap((n) => n.motIds));
+    expect(MOTS.filter((m) => !joues.has(m.id))).toEqual([]);
+  });
+  it('a une phrase d’exemple contenant chaque mot', () => {
+    expect(MOTS.filter((m) => !m.exemple || !new RegExp(`\\b${m.anglais}\\b`, 'i').test(m.exemple)).map((m) => m.anglais)).toEqual([]);
+  });
+  it('ne propose jamais deux fois la même traduction dans un niveau', () => {
+    for (const n of NIVEAUX) {
+      const fr = n.motIds.map((id) => MOTS.find((m) => m.id === id)!.francais);
+      expect(uniques(fr), `niveau ${n.numero}`).toBe(true);
+    }
   });
   it('a des identifiants uniques', () => {
     expect(uniques(MOTS.map((m) => m.id))).toBe(true);
@@ -18,7 +30,8 @@ describe('catalogue de départ', () => {
     expect(uniques(COURS.map((c) => c.id))).toBe(true);
   });
   it('a le nombre d’exercices prévu par niveau', () => {
-    expect(NIVEAUX.map((n) => n.exercices.length)).toEqual([10, 10, 11, 11, 12, 12]);
+    expect(NIVEAUX.slice(0, 6).map((n) => n.exercices.length)).toEqual([10, 10, 11, 11, 12, 12]);
+    expect(NIVEAUX.slice(6).every((n) => n.exercices.length === 12)).toBe(true);
   });
   it('ne devient jamais plus facile', () => {
     for (let i = 1; i < NIVEAUX.length; i++) {

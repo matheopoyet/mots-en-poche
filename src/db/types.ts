@@ -13,6 +13,8 @@ export interface Mot {
   anglais: string;
   francais: string;
   exemple: string;
+  /** Autres réponses acceptées (orthographe, synonyme). */
+  autres?: string[];
 }
 
 interface ExerciceCommun {

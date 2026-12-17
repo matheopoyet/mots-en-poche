@@ -19,8 +19,10 @@ Application mobile installable (PWA), hors ligne, sans compte : flashcards, parc
 
 ## Ce qui est fait
 
-- 48 mots en 6 thèmes, un thème par niveau.
-- 6 niveaux de 10 à 12 exercices : les premiers font surtout reconnaître, les derniers font écrire et écouter. Les vies passent de 5 à 3, le chrono de 30 à 20 s.
+- 788 mots en 24 thèmes : les 6 thèmes de départ, puis les notes personnelles de vocabulaire (ajoutées le 2026-12-17). Un thème peut couvrir plusieurs niveaux.
+- 105 niveaux de 8 mots, de 10 à 12 exercices. La difficulté monte jusqu'au niveau 5 puis reste au maximum (3 vies, 20 s, 80 % au défi). Le dernier niveau d'un thème se complète avec ses premiers mots. La carte est repliée par thème.
+- Grammaire et conjugaison à partir du niveau 7 : 2 + 2 questions tirées à tour de rôle d'une banque de 60, liées à 20 cours.
+- À trancher : garder le déblocage en une seule file (il faut réussir 104 niveaux pour atteindre le dernier) ou ouvrir chaque thème séparément.
 - 6 cours de grammaire et 6 de conjugaison.
 - On peut jouer : vocabulaire, exercices avec vies, défi, étoiles, XP, série et déblocage du niveau suivant.
 - Quitter une partie la garde ; commencer un autre niveau l'abandonne.
