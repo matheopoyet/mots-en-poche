@@ -1,9 +1,9 @@
 import { useSyncExternalStore } from 'react';
-import { lire, suivreVoix, voixAnglaise } from './voix';
+import { lecturePossible, lire, suivreLecture } from './voix';
 
-export const useVoixAnglaise = () => useSyncExternalStore(suivreVoix, () => voixAnglaise()?.name);
+export const useVoixAnglaise = () => useSyncExternalStore(suivreLecture, lecturePossible);
 
-/** N'apparaît que si le téléphone a une voix anglaise. */
+/** N'apparaît que si l'appli peut lire de l'anglais (fichiers son ou voix du téléphone). */
 export function BoutonEcouter({ texte, libelle }: { texte: string; libelle: string }) {
   if (!useVoixAnglaise()) return null;
   return <button type="button" onClick={() => lire(texte)}>🔊 {libelle}</button>;

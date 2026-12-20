@@ -3,3 +3,8 @@ dist/
 .playwright-mcp/
 dev-dist/
 captures/
+scripts/audio/.venv/
+scripts/audio/.tmp/
+scripts/audio/textes.json
+audio-test/
+audio-test-uk/

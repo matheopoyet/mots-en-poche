@@ -124,6 +124,7 @@ dd { margin: 0; }
 section > .bouton { margin-top: 0.75rem; }
 button.danger { border: 2px solid var(--faux); color: var(--faux); font-weight: 700; }
 input[type='file'] { padding: 0.6rem; }
+select { min-height: 3rem; min-width: 0; width: 100%; font: inherit; padding: 0 0.75rem; color: var(--texte); background: var(--surface); border: 2px solid var(--discret); border-radius: 0.9rem; }
 .carte a { color: var(--accent); }
 a.carte { color: inherit; }
 summary { min-height: 2.75rem; display: flex; align-items: center; cursor: pointer; }

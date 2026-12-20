@@ -1,0 +1,5 @@
+# Voix libre Kokoro-82M (Apache 2.0). Python 3.12 (Kokoro ne gère pas encore 3.14).
+# torch est installé à part (version CPU, plus légère) : voir README.md.
+kokoro>=0.9.4
+soundfile
+numpy

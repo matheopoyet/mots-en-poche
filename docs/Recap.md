@@ -52,6 +52,7 @@ Application mobile installable (PWA), hors ligne, sans compte : flashcards, parc
 | Une icône emoji par thème (`src/features/niveaux/icones.tsx`) | Un thème ajouté plus tard prend 📘 tant qu'on ne lui donne pas d'icône dans ce fichier. L'aspect des emoji dépend du téléphone. |
 | Étoiles en doré (`--etoile`) au lieu de la couleur d'accent | Les étoiles se distinguent des boutons. Elles sont décoratives : le nombre d'étoiles reste annoncé en texte. |
 | Animations modérées (pulsation du niveau en cours, fondu de la traduction, appui sur les boutons) | Coupées automatiquement si le téléphone demande de réduire les animations. Pas de confettis ni de mascotte. |
+| Voix enregistrées (Kokoro, licence Apache 2.0) livrées avec l'app, avec le choix américaine, britannique ou voix du téléphone, et la vitesse, dans le profil (`src/app/audio.ts`, `src/app/voix.ts`) | La voix est la même sur tous les téléphones. L'app grossit d'environ 10 Mo par voix, sans alourdir l'installation : un fichier n'est téléchargé que quand on l'écoute, puis gardé pour le hors ligne ; un bouton du profil télécharge toute la voix d'un coup. Un mot ou une phrase ajouté au catalogue n'a pas de fichier tant qu'on ne relance pas `scripts/audio/generer.py` : l'app lit alors la voix du téléphone. Le choix de voix et la vitesse restent sur le téléphone, hors sauvegarde. |
 | Pas d'icônes dans la barre du bas, pas de bouton « Continuer » | La barre reste en texte. Retrouver sa place passe par le niveau marqué « Commencer » ou « Reprendre » dans le thème ouvert. |
 
 ## Règles provisoires
