@@ -18,23 +18,36 @@ describe('révision', () => {
     expect(selectionner(cartes, '2026-12-17', new Set(['a'])).map((c) => c.motId)).toEqual(['a']);
     expect(selectionner([], '2026-12-17')).toEqual([]);
   });
-  it('espace les révisions de 1, 3, 7, 14 puis 30 jours', () => {
+  it('espace les révisions de 1, 3, 7, 14, 30 puis 60 jours', () => {
     let c = carte('a', '2026-12-01');
     const dates: string[] = [];
     for (let i = 0; i < 6; i++) {
       c = noter(c, true, c.prochaineRevision, 0);
       dates.push(c.prochaineRevision);
     }
-    expect(dates).toEqual(['2026-12-02', '2026-12-05', '2026-12-12', '2026-12-26', '2027-01-25', '2027-02-24']);
+    expect(dates).toEqual(['2026-12-02', '2026-12-05', '2026-12-12', '2026-12-26', '2027-01-25', '2027-03-26']);
     expect(c.maitrise).toBe('MAITRISE');
   });
   it('ne monte pas si on révise en avance', () => {
     const c = noter(carte('a', '2026-12-20', 2), true, '2026-12-17', 0);
     expect([c.palier, c.prochaineRevision, c.nbReussites]).toEqual([2, '2026-12-20', 1]);
   });
-  it('repart de zéro après un « à revoir »', () => {
+  it('repart de zéro après un oubli, avec une révision le lendemain', () => {
     const c = noter(carte('a', '2026-12-01', 4), false, '2026-12-17', 0);
-    expect([c.palier, c.maitrise, c.prochaineRevision, c.nbEchecs]).toEqual([0, 'A_REVOIR', '2026-12-17', 1]);
+    expect([c.palier, c.maitrise, c.prochaineRevision, c.nbEchecs]).toEqual([0, 'A_REVOIR', '2026-12-18', 1]);
+  });
+  it('un oubli en avance ramène aussi le mot plus tôt', () => {
+    const c = noter(carte('a', '2027-01-20', 4), false, '2026-12-17', 0);
+    expect(c.prochaineRevision).toBe('2026-12-18');
+  });
+  it('sans avoir écrit le mot, on ne devient pas maître', () => {
+    const c = noter(carte('a', '2026-12-17', 3), true, '2026-12-17', 0, false);
+    expect([c.palier, c.maitrise, c.prochaineRevision]).toEqual([3, 'EN_COURS', '2026-12-24']);
+    expect(noter(carte('a', '2026-12-17', 0), true, '2026-12-17', 0, false).palier).toBe(1);
+    expect(noter(carte('a', '2026-12-17', 5), true, '2026-12-17', 0, false).palier).toBe(5);
+  });
+  it('écrire le mot permet de monter au palier de maîtrise', () => {
+    expect(noter(carte('a', '2026-12-17', 3), true, '2026-12-17', 0, true).maitrise).toBe('MAITRISE');
   });
   it('double le chrono des questions longues', () => {
     expect([dureeQuestion(30, 'QCM'), dureeQuestion(30, 'AssociationPaires')]).toEqual([30, 60]);

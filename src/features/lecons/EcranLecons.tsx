@@ -9,7 +9,7 @@ export function EcranLecons() {
   return (
     <>
       <h1>Leçons</h1>
-      <a className="bouton principal" href="#/lecons/revision">Réviser les flashcards</a>
+      <a className="bouton principal" href="#/lecons/revision">Réviser mes mots</a>
       {SECTIONS.map((s) => (
         <section key={s.type}>
           <h2>{s.titre}</h2>

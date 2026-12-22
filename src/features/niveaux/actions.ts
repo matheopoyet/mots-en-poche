@@ -1,7 +1,7 @@
 // Lectures et écritures en base pour les niveaux.
 import type { Base } from '../../db/schema';
 import type { Flashcard, Niveau, Partie } from '../../db/types';
-import { jourDe } from '../../lib/dates';
+import { ajouterJours, jourDe } from '../../lib/dates';
 import { nouvellePartie, repondre } from './partie';
 import { etatsDesNiveaux } from './progression';
 
@@ -31,7 +31,8 @@ export async function demarrerPartie(db: Base, niveaux: Niveau[], niveau: Niveau
         palier: 0,
         nbReussites: 0,
         nbEchecs: 0,
-        prochaineRevision: jourDe(maintenant),
+        // Le niveau joué sert déjà de premier rappel : la première révision vient le lendemain.
+        prochaineRevision: ajouterJours(jourDe(maintenant), 1),
       }));
     await db.flashcards.bulkAdd(cartes);
 

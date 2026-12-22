@@ -9,6 +9,7 @@ import { EcranPartie } from '../features/niveaux/EcranPartie';
 import { EcranVocabulaire } from '../features/niveaux/EcranVocabulaire';
 import { EcranProfil } from '../features/profil/EcranProfil';
 import { EcranRevision } from '../features/revision/EcranRevision';
+import { EcranSeries } from '../features/revision/EcranSeries';
 import { MOTS } from '../features/catalogue/mots';
 import { EcranDetailMot } from '../features/historique/EcranDetailMot';
 import { lireRoute, ONGLETS, type NomOnglet } from './route';
@@ -41,7 +42,7 @@ export function App() {
   return (
     <>
       <main>
-        {mot ? <EcranDetailMot mot={mot} /> : nom === 'lecons' && parametre === 'revision' ? <EcranRevision key={action ?? ''} themeId={action} /> : niveau && action === 'jouer' ? <EcranPartie key={niveau.numero} niveau={niveau} /> : niveau ? <EcranVocabulaire niveau={niveau} /> : cours ? <EcranCours cours={cours} /> : <Ecran />}
+        {mot ? <EcranDetailMot mot={mot} /> : nom === 'lecons' && parametre === 'revision' ? (action ? <EcranRevision key={action} cible={action} /> : <EcranSeries />) : niveau && action === 'jouer' ? <EcranPartie key={niveau.numero} niveau={niveau} /> : niveau ? <EcranVocabulaire niveau={niveau} /> : cours ? <EcranCours cours={cours} /> : <Ecran />}
       </main>
       <nav aria-label="Navigation principale">
         {ONGLETS.map((o) => (

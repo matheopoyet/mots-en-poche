@@ -175,3 +175,14 @@ a.noeud:active { transform: scale(0.94); }
 .objectif-semaine .aujourdhui .point { border-color: var(--accent); }
 .objectif-semaine .aujourdhui.atteint .point { border-color: var(--fini); }
 input[type='time'] { font: inherit; padding: 0.6rem; border-radius: 0.75rem; border: 1px solid var(--bord); background: var(--surface); color: var(--texte); }
+
+/* Séries de révision */
+li.carte.serie { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; }
+.serie > div { display: grid; gap: 0.15rem; }
+.serie.a-revoir { border-color: var(--accent); }
+li.serie .bouton { white-space: nowrap; width: auto; flex: none; }
+.interrupteur { display: flex; align-items: center; gap: 0.5rem; }
+.interrupteur input { width: 1.2rem; height: 1.2rem; }
+button.juste { border: 2px solid var(--juste); }
+button.faux { border: 2px solid var(--faux); }
+button.juste:disabled, button.faux:disabled { opacity: 1; }
