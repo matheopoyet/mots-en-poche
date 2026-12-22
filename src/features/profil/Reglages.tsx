@@ -6,6 +6,7 @@ import {
   lire, memoriserVitesse, memoriserVoix, suivreVoix, vitesseChoisie, VITESSES, voixAnglaise, voixAnglaises,
 } from '../../app/voix';
 import { ecrireReglage } from '../../db/reglages';
+import { ReglageObjectif } from '../objectif/ReglageObjectif';
 import { base } from '../../db/schema';
 import { lireChoix } from '../../lib/theme';
 
@@ -129,6 +130,7 @@ export function Reglages() {
         options={[['lundi', 'Lundi'], ['dimanche', 'Dimanche']]}
         choisir={(v) => void ecrireReglage(base, 'debutSemaine', v)}
       />
+      <ReglageObjectif />
       <ReglageVoix />
     </div>
   );

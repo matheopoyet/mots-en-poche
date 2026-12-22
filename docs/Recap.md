@@ -17,6 +17,7 @@ Application mobile installable (PWA), hors ligne, sans compte : flashcards, parc
 - [x] Étape 9 : finition
 - [x] Mise en ligne : https://matheopoyet.github.io/mots-en-poche/
 - [x] Refonte visuelle (2026-12-17) : palette lavande, carte des niveaux en chemin, flashcards adoucies
+- [x] Objectif quotidien de 20 minutes avec vue de la semaine et rappel chaque jour (2026-12-22)
 
 ## Ce qui est fait
 
@@ -53,6 +54,8 @@ Application mobile installable (PWA), hors ligne, sans compte : flashcards, parc
 | Étoiles en doré (`--etoile`) au lieu de la couleur d'accent | Les étoiles se distinguent des boutons. Elles sont décoratives : le nombre d'étoiles reste annoncé en texte. |
 | Animations modérées (pulsation du niveau en cours, fondu de la traduction, appui sur les boutons) | Coupées automatiquement si le téléphone demande de réduire les animations. Pas de confettis ni de mascotte. |
 | Voix enregistrées (Kokoro, licence Apache 2.0) livrées avec l'app, avec le choix américaine, britannique ou voix du téléphone, et la vitesse, dans le profil (`src/app/audio.ts`, `src/app/voix.ts`) | La voix est la même sur tous les téléphones. L'app grossit d'environ 10 Mo par voix, sans alourdir l'installation : un fichier n'est téléchargé que quand on l'écoute, puis gardé pour le hors ligne ; un bouton du profil télécharge toute la voix d'un coup. Un mot ou une phrase ajouté au catalogue n'a pas de fichier tant qu'on ne relance pas `scripts/audio/generer.py` : l'app lit alors la voix du téléphone. Le choix de voix et la vitesse restent sur le téléphone, hors sauvegarde. |
+| Objectif de 10, 20 ou 30 minutes par jour (20 par défaut), compté en temps réellement passé dans l'app (`src/features/objectif/temps.ts`) | Le compteur avance seulement quand l'écran est visible et qu'on a touché l'app il y a moins d'une minute, par pas de 5 secondes. Une partie laissée ouverte sans y toucher ne compte pas. Étudier hors de l'app (à l'oral par exemple) ne compte pas non plus. Les secondes de chaque jour sont gardées dans les réglages (`secondes:AAAA-MM-JJ`), donc elles sont dans la sauvegarde. |
+| Rappel quotidien par un événement de calendrier (fichier .ics à ajouter depuis le profil) plutôt que par une notification de l'app | Une appli web ne peut pas programmer une notification à heure fixe sans serveur : elle sonnerait seulement si l'app était ouverte. Le calendrier du téléphone sonne chaque jour à l'heure choisie, même app fermée et hors ligne. En contrepartie, il faut ajouter le rappel soi-même une fois, et le refaire si on change l'heure ou la durée (l'événement est remplacé). Le rappel sonne aussi quand l'objectif du jour est déjà atteint. |
 | Pas d'icônes dans la barre du bas, pas de bouton « Continuer » | La barre reste en texte. Retrouver sa place passe par le niveau marqué « Commencer » ou « Reprendre » dans le thème ouvert. |
 
 ## Règles provisoires

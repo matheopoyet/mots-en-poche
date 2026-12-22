@@ -3,6 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { base } from '../../db/schema';
 import type { Niveau, Partie } from '../../db/types';
 import { jourDe } from '../../lib/dates';
+import { CarteObjectif } from '../objectif/CarteObjectif';
 import { Rappel } from '../sauvegarde/Rappel';
 import { THEMES } from '../catalogue/mots';
 import { NIVEAUX } from '../catalogue/niveaux';
@@ -93,6 +94,7 @@ function Carte({ parties }: { parties: Partie[] }) {
         <span className="pastille">{total.xp} XP</span>
         <span className="pastille">série de {total.serie} {total.serie > 1 ? 'jours' : 'jour'}</span>
       </p>
+      <CarteObjectif />
       <Rappel />
       <div className="carte-chemin" style={{ height: hauteur }}>
         <svg className="chemin-trace" viewBox={`0 0 100 ${hauteur}`} preserveAspectRatio="none" aria-hidden="true">
