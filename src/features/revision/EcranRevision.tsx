@@ -51,7 +51,8 @@ export function EcranRevision({ cible }: { cible: string }) {
   const [prochaine, setProchaine] = useState<string>();
   const [sansEcrire, setSansEcrire] = useState(() => localStorage.getItem('sansEcrire') === '1');
   const titre = useRef<HTMLHeadingElement>(null);
-  const envoi = useRef(false);
+  const dernierPasse = useRef(-1);
+  const [nonEnregistre, setNonEnregistre] = useState(false);
 
   // La liste est figée au début : noter une carte ne doit pas la faire bouger.
   useEffect(() => {
@@ -103,13 +104,13 @@ export function EcranRevision({ cible }: { cible: string }) {
     setReponse({ juste: verdict !== 'fausse', ecrit: true, saisie, verdict });
   }
 
-  async function suivant() {
-    if (envoi.current || !reponse || !passage || !carte) return;
-    envoi.current = true;
-    // Un mot raté est remis dans la file : la séance ne finit que sur une bonne réponse.
-    if (reponse.juste && rang === file.length - 1) jouer('reussi');
+  // La carte suivante s'affiche tout de suite : si le téléphone tarde ou échoue à enregistrer,
+  // la séance ne doit pas rester bloquée sur « Suivant ».
+  function suivant() {
+    if (dernierPasse.current === rang || !reponse || !passage || !carte) return; // évite un double toucher
+    dernierPasse.current = rang;
     if (!passage.reprise) {
-      await evaluer(base, carte.id, reponse.juste, jourDe(new Date()), reponse.ecrit);
+      evaluer(base, carte.id, reponse.juste, jourDe(new Date()), reponse.ecrit).catch(() => setNonEnregistre(true));
       setPremieres((p) => new Map(p).set(carte.id, reponse.juste));
     }
     if (!reponse.juste) {
@@ -123,7 +124,8 @@ export function EcranRevision({ cible }: { cible: string }) {
     setReponse(undefined);
     setSaisie('');
     setRang((n) => n + 1);
-    envoi.current = false;
+    // Un mot raté est remis dans la file : la séance ne finit que sur une bonne réponse.
+    if (reponse.juste && rang === file.length - 1) jouer('reussi');
   }
 
   if (!cartes) return <p>Chargement…</p>;
@@ -134,6 +136,11 @@ export function EcranRevision({ cible }: { cible: string }) {
     <div className="liste">
       <a className="retour" href="#/lecons/revision">← Réviser</a>
       <h1 ref={titre} tabIndex={-1}>{nom}</h1>
+      {nonEnregistre && (
+        <p className="carte faux" role="alert">
+          Une réponse n'a pas pu être enregistrée sur ce téléphone. Ferme puis rouvre l'app.
+        </p>
+      )}
       {!mot ? (
         cartes.size === 0 ? (
           <p className="carte">
@@ -214,7 +221,7 @@ export function EcranRevision({ cible }: { cible: string }) {
                   Je connaissais le mot : j'ai mal tapé
                 </button>
               )}
-              <button type="button" className="principal" onClick={() => void suivant()}>Suivant</button>
+              <button type="button" className="principal" onClick={suivant}>Suivant</button>
             </div>
           )}
 

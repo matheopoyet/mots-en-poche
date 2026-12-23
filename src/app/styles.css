@@ -183,6 +183,8 @@ li.carte.serie { display: flex; justify-content: space-between; align-items: cen
 li.serie .bouton { white-space: nowrap; width: auto; flex: none; }
 .interrupteur { display: flex; align-items: center; gap: 0.5rem; }
 .interrupteur input { width: 1.2rem; height: 1.2rem; }
+/* « .liste » retire le remplissage : une carte en liste doit le garder. */
+.carte.liste { padding: 1rem; }
 button.juste { border: 2px solid var(--juste); }
 button.faux { border: 2px solid var(--faux); }
 button.juste:disabled, button.faux:disabled { opacity: 1; }
