@@ -186,3 +186,6 @@ li.serie .bouton { white-space: nowrap; width: auto; flex: none; }
 button.juste { border: 2px solid var(--juste); }
 button.faux { border: 2px solid var(--faux); }
 button.juste:disabled, button.faux:disabled { opacity: 1; }
+
+/* Message de récompense, au-dessus de la navigation */
+.alerte { position: fixed; left: 1rem; right: 1rem; bottom: 5rem; z-index: 20; background: var(--accent); color: var(--surface); border-radius: 1rem; padding: 0.8rem 1rem; font-weight: 700; text-align: center; }

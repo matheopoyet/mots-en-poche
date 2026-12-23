@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { BoutonEcouter } from '../../app/BoutonEcouter';
+import { jouer } from '../../app/sons';
 import { base } from '../../db/schema';
 import type { Flashcard } from '../../db/types';
 import { jourDe } from '../../lib/dates';
@@ -90,6 +91,7 @@ export function EcranRevision({ cible }: { cible: string }) {
 
   function repondreChoix(choix: string) {
     if (!mot || reponse) return;
+    jouer(choix === mot.anglais ? 'juste' : 'faux');
     setReponse({ juste: choix === mot.anglais, ecrit: false, saisie: choix });
   }
 
@@ -97,12 +99,15 @@ export function EcranRevision({ cible }: { cible: string }) {
     e.preventDefault();
     if (!mot || reponse || !saisie.trim()) return;
     const verdict = verifierSaisie(saisie, mot);
+    jouer(verdict === 'fausse' ? 'faux' : 'juste');
     setReponse({ juste: verdict !== 'fausse', ecrit: true, saisie, verdict });
   }
 
   async function suivant() {
     if (envoi.current || !reponse || !passage || !carte) return;
     envoi.current = true;
+    // Un mot raté est remis dans la file : la séance ne finit que sur une bonne réponse.
+    if (reponse.juste && rang === file.length - 1) jouer('reussi');
     if (!passage.reprise) {
       await evaluer(base, carte.id, reponse.juste, jourDe(new Date()), reponse.ecrit);
       setPremieres((p) => new Map(p).set(carte.id, reponse.juste));

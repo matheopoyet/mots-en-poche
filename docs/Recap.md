@@ -19,6 +19,7 @@ Application mobile installable (PWA), hors ligne, sans compte : flashcards, parc
 - [x] Refonte visuelle (2026-12-17) : palette lavande, carte des niveaux en chemin, flashcards adoucies
 - [x] Objectif quotidien de 20 minutes avec vue de la semaine et rappel chaque jour (2026-12-22)
 - [x] Révision par séries : séries conseillées, refaire librement, réponse en choix puis saisie (2026-12-22)
+- [x] Bruitages et vibration, avec leurs réglages dans le profil (2026-12-23)
 
 ## Ce qui est fait
 
@@ -60,6 +61,7 @@ Application mobile installable (PWA), hors ligne, sans compte : flashcards, parc
 | Révision par séries de 8 mots (un niveau), avec des séries conseillées calculées carte par carte (`src/features/revision/`) | La série dit seulement « 5 mots à revoir » : le calendrier reste celui de chaque mot, car on n'oublie pas tous les mots au même rythme. Une série à 100 % n'est donc pas repoussée en bloc : chaque mot revient quand son tour vient (1, 3, 7, 14, 30, 60 puis 120 jours si on réussit toujours à l'échéance). Un mot oublié revient le lendemain, après être repassé dans la séance jusqu'à être retrouvé une fois. Les cartes d'un niveau sont créées avec une première révision le lendemain. |
 | Refaire une série quand on veut, sans fausser le calendrier | Une réussite avant l'échéance est comptée mais ne repousse rien (revoir un mot encore frais apporte peu). Un oubli, même en avance, ramène le mot au lendemain. S'entraîner sans fin n'a donc aucun risque de croire qu'un mot est acquis alors qu'il ne l'est pas. |
 | Réponse en choix multiples pour les mots fragiles (paliers 0 et 1), à écrire dès le palier 2, et un mode « sans écrire » | Retrouver le mot en l'écrivant fixe mieux la mémoire que le reconnaître. Sans écrire (transport, pas le temps), tout passe en 6 choix. Un mot jamais écrit plafonne au palier 3 (7 jours) : il faut l'écrire une fois pour être « maîtrisé ». Une faute de frappe est tolérée dès 5 lettres, avec un bouton pour corriger si l'app se trompe. Le choix du mode reste sur le téléphone. |
+| Bruitages de Kenney (licence CC0) pour les réponses, la fin d'un niveau ou d'une série, l'objectif du jour et les badges ; vibration sur les réponses (`src/app/sons.ts`, `public/sons/`) | Gratuit et libre d'utilisation, environ 60 Ko préchargés avec l'app, donc disponibles hors ligne. Les sons et la vibration sont activés au départ et se coupent séparément dans le profil ; le choix reste sur le téléphone. La vibration ne marche pas sur iPhone. Le mode silencieux du téléphone ne coupe pas forcément les sons d'une page web : le réglage du profil est le moyen sûr. |
 | Pas d'icônes dans la barre du bas, pas de bouton « Continuer » | La barre reste en texte. Retrouver sa place passe par le niveau marqué « Commencer » ou « Reprendre » dans le thème ouvert. |
 
 ## Règles provisoires

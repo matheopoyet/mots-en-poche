@@ -13,6 +13,7 @@ import { EcranSeries } from '../features/revision/EcranSeries';
 import { MOTS } from '../features/catalogue/mots';
 import { EcranDetailMot } from '../features/historique/EcranDetailMot';
 import { lireRoute, ONGLETS, type NomOnglet } from './route';
+import { AlerteRecompenses } from './AlerteRecompenses';
 
 const ECRANS: Record<NomOnglet, () => React.JSX.Element> = {
   niveaux: EcranCarteNiveaux,
@@ -44,6 +45,7 @@ export function App() {
       <main>
         {mot ? <EcranDetailMot mot={mot} /> : nom === 'lecons' && parametre === 'revision' ? (action ? <EcranRevision key={action} cible={action} /> : <EcranSeries />) : niveau && action === 'jouer' ? <EcranPartie key={niveau.numero} niveau={niveau} /> : niveau ? <EcranVocabulaire niveau={niveau} /> : cours ? <EcranCours cours={cours} /> : <Ecran />}
       </main>
+      <AlerteRecompenses />
       <nav aria-label="Navigation principale">
         {ONGLETS.map((o) => (
           <a key={o.nom} href={`#/${o.nom}`} aria-current={o.nom === nom ? 'page' : undefined}>

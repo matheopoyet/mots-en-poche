@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Feuille } from '../../app/Feuille';
+import { jouer } from '../../app/sons';
 import { base } from '../../db/schema';
 import type { Exercice, Niveau, Partie } from '../../db/types';
 import { jourDe } from '../../lib/dates';
@@ -19,6 +20,7 @@ interface Retour {
   correcte: boolean;
   expire: boolean;
   vies: number;
+  reussie: boolean;
   etapeSuivante: Etape;
 }
 
@@ -47,7 +49,9 @@ export function EcranPartie({ niveau }: { niveau: Niveau }) {
     envoi.current = true;
     try {
       const apres = await enregistrerReponse(base, niveau, p.id, valeur);
-      setRetour({ exercice, expire: valeur === '', correcte: apres.reponses.at(-1)!.correcte, vies: apres.viesRestantes, etapeSuivante: etapeDe(apres, niveau) });
+      const correcte = apres.reponses.at(-1)!.correcte;
+      jouer(correcte ? 'juste' : 'faux');
+      setRetour({ exercice, expire: valeur === '', correcte, vies: apres.viesRestantes, reussie: !!apres.reussie, etapeSuivante: etapeDe(apres, niveau) });
     } finally {
       envoi.current = false;
     }
@@ -60,7 +64,14 @@ export function EcranPartie({ niveau }: { niveau: Niveau }) {
           {!retour.correcte && <p>Il fallait répondre : <strong>{correction(retour.exercice)}</strong></p>}
           <p>{retour.vies} {retour.vies > 1 ? 'vies restantes' : 'vie restante'}</p>
         </div>
-        <button type="button" className="principal" onClick={() => setRetour(undefined)}>
+        <button
+          type="button"
+          className="principal"
+          onClick={() => {
+            if (retour.etapeSuivante === 'terminee') jouer(retour.reussie ? 'reussi' : 'perdu');
+            setRetour(undefined);
+          }}
+        >
           {retour.etapeSuivante === 'terminee' ? 'Voir le résultat' : 'Continuer'}
         </button>
       </Cadre>

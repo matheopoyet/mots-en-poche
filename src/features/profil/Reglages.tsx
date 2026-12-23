@@ -5,6 +5,7 @@ import { audioPret, memoriserMoteur, MOTEURS, moteurChoisi, suivreAudio, telecha
 import {
   lire, memoriserVitesse, memoriserVoix, suivreVoix, vitesseChoisie, VITESSES, voixAnglaise, voixAnglaises,
 } from '../../app/voix';
+import { jouer, memoriserSons, memoriserVibration, sonsActifs, vibrationActive } from '../../app/sons';
 import { ecrireReglage } from '../../db/reglages';
 import { ReglageObjectif } from '../objectif/ReglageObjectif';
 import { base } from '../../db/schema';
@@ -108,6 +109,26 @@ function VoixDuTelephone() {
   );
 }
 
+/** Bruitages et vibration : propres au téléphone, comme la voix. */
+function ReglageSons() {
+  const [sons, setSons] = useState<'oui' | 'non'>(sonsActifs() ? 'oui' : 'non');
+  const [vibration, setVibration] = useState<'oui' | 'non'>(vibrationActive() ? 'oui' : 'non');
+  return (
+    <>
+      <Choix
+        titre="Bruitages" valeur={sons}
+        options={[['oui', 'Activés'], ['non', 'Coupés']]}
+        choisir={(v) => { setSons(v); memoriserSons(v); jouer('juste'); }}
+      />
+      <Choix
+        titre="Vibration sur les réponses" valeur={vibration}
+        options={[['oui', 'Activée'], ['non', 'Coupée']]}
+        choisir={(v) => { setVibration(v); memoriserVibration(v); if (v === 'oui') navigator.vibrate?.(30); }}
+      />
+    </>
+  );
+}
+
 export function Reglages() {
   const lignes = useLiveQuery(() => base.reglages.toArray());
   const lire = (cle: string) => lignes?.find((l) => l.cle === cle)?.valeur;
@@ -132,6 +153,7 @@ export function Reglages() {
       />
       <ReglageObjectif />
       <ReglageVoix />
+      <ReglageSons />
     </div>
   );
 }
