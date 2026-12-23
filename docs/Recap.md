@@ -20,6 +20,7 @@ Application mobile installable (PWA), hors ligne, sans compte : flashcards, parc
 - [x] Objectif quotidien de 20 minutes avec vue de la semaine et rappel chaque jour (2026-12-22)
 - [x] Révision par séries : séries conseillées, refaire librement, réponse en choix puis saisie (2026-12-22)
 - [x] Bruitages et vibration, avec leurs réglages dans le profil (2026-12-23)
+- [x] 22 règles ajoutées (42 cours), entraînement en phrases dans les leçons, nouveautés signalées sur les niveaux réussis (2026-12-23)
 
 ## Ce qui est fait
 
@@ -62,6 +63,10 @@ Application mobile installable (PWA), hors ligne, sans compte : flashcards, parc
 | Refaire une série quand on veut, sans fausser le calendrier | Une réussite avant l'échéance est comptée mais ne repousse rien (revoir un mot encore frais apporte peu). Un oubli, même en avance, ramène le mot au lendemain. S'entraîner sans fin n'a donc aucun risque de croire qu'un mot est acquis alors qu'il ne l'est pas. |
 | Réponse en choix multiples pour les mots fragiles (paliers 0 et 1), à écrire dès le palier 2, et un mode « sans écrire » | Retrouver le mot en l'écrivant fixe mieux la mémoire que le reconnaître. Sans écrire (transport, pas le temps), tout passe en 6 choix. Un mot jamais écrit plafonne au palier 3 (7 jours) : il faut l'écrire une fois pour être « maîtrisé ». Une faute de frappe est tolérée dès 5 lettres, avec un bouton pour corriger si l'app se trompe. Le choix du mode reste sur le téléphone. |
 | Bruitages de Kenney (licence CC0) pour les réponses, la fin d'un niveau ou d'une série, l'objectif du jour et les badges ; vibration sur les réponses (`src/app/sons.ts`, `public/sons/`) | Gratuit et libre d'utilisation, environ 60 Ko préchargés avec l'app, donc disponibles hors ligne. Les sons et la vibration sont activés au départ et se coupent séparément dans le profil ; le choix reste sur le téléphone. La vibration ne marche pas sur iPhone. Le mode silencieux du téléphone ne coupe pas forcément les sons d'une page web : le réglage du profil est le moyen sûr. |
+| Les règles ajoutées après coup sont placées à la fin des niveaux 1 à 22 (2 questions chacune, `AJOUTS` dans `pratique.ts`) ; le défi ne change pas | Personne ne perd sa progression et un nouveau joueur rencontre tôt les règles de base. Un niveau déjà réussi le reste et affiche « Nouveau » jusqu'à ce qu'on réponde aux nouvelles questions. Ces niveaux ont 2 questions de plus pour le même nombre de vies, et les nouvelles arrivent en dernier. |
+| On ajoute au contenu, on ne déplace rien : la progression est liée au numéro de niveau et à l'identifiant d'exercice (`niveaux.figes.json`, test) | Le test échoue si un ajout décale un niveau. Ajouter un mot à un thème existant décalerait tout : mettre les nouveaux mots dans un nouveau thème à la fin, ou prévoir leur ajout en fin de niveau. Les banques `GRAMMAIRE` et `CONJUGAISON` ne doivent plus changer : les niveaux 7 et suivants tournent dedans. |
+| Entraînement par règle : jusqu'à 5 phrases à compléter et 3 à remettre dans l'ordre, une phrase ratée revient à la fin | Sans clavier. Remettre dans l'ordre fait construire la phrase, pas seulement reconnaître la forme. |
+| Calendrier par règle : sans faute, l'intervalle s'allonge (1, 3, 7, 14, 30 jours…) ; une faute, revoir demain ; plusieurs, repartir du début | Même principe que les mots. Les règles conseillées (3 au plus) passent les nouveautés d'abord. Le suivi est dans les réglages, donc dans la sauvegarde. |
 | Pas d'icônes dans la barre du bas, pas de bouton « Continuer » | La barre reste en texte. Retrouver sa place passe par le niveau marqué « Commencer » ou « Reprendre » dans le thème ouvert. |
 
 ## Règles provisoires

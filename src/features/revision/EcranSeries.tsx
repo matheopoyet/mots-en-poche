@@ -3,6 +3,8 @@ import { base } from '../../db/schema';
 import { jourDe } from '../../lib/dates';
 import { THEMES } from '../catalogue/mots';
 import { NIVEAUX } from '../catalogue/niveaux';
+import { ReglesConseillees } from '../lecons/ReglesConseillees';
+import { useRegles } from '../lecons/useRegles';
 import { dans, ecartJours, etatSerie, seriesConseillees, type EtatSerie } from './series';
 
 function etat(e: EtatSerie, aujourdhui: string): string {
@@ -31,6 +33,7 @@ function Serie({ e, aujourdhui, mise }: { e: EtatSerie; aujourdhui: string; mise
 /** Séries conseillées aujourd'hui, puis toutes les séries par chapitre : refaisables quand on veut. */
 export function EcranSeries() {
   const cartes = useLiveQuery(() => base.flashcards.toArray());
+  const regles = useRegles();
   if (!cartes) return <h1>Réviser</h1>;
   const aujourdhui = jourDe(new Date());
   const parMot = new Map(cartes.map((c) => [c.motId, c]));
@@ -42,11 +45,12 @@ export function EcranSeries() {
     <>
       <a className="retour" href="#/lecons">← Leçons</a>
       <h1>Réviser</h1>
+      <ReglesConseillees regles={regles} />
       {cartes.length === 0 ? (
         <p className="carte">Aucun mot pour l'instant. Joue un niveau : ses 8 mots deviendront une série à réviser.</p>
       ) : (
         <>
-          <h2>Conseillées aujourd'hui</h2>
+          <h2>Mots conseillés aujourd'hui</h2>
           {conseillees.length === 0 ? (
             <p className="carte">Tout est à jour. Reviens demain, ou refais une série ci-dessous pour t'entraîner.</p>
           ) : (

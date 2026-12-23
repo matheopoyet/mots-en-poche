@@ -4,6 +4,7 @@ import { NIVEAUX } from '../features/catalogue/niveaux';
 import { EcranHistorique } from '../features/historique/EcranHistorique';
 import { EcranCours } from '../features/lecons/EcranCours';
 import { EcranLecons } from '../features/lecons/EcranLecons';
+import { EcranPratique } from '../features/lecons/EcranPratique';
 import { EcranCarteNiveaux } from '../features/niveaux/EcranCarteNiveaux';
 import { EcranPartie } from '../features/niveaux/EcranPartie';
 import { EcranVocabulaire } from '../features/niveaux/EcranVocabulaire';
@@ -43,7 +44,7 @@ export function App() {
   return (
     <>
       <main>
-        {mot ? <EcranDetailMot mot={mot} /> : nom === 'lecons' && parametre === 'revision' ? (action ? <EcranRevision key={action} cible={action} /> : <EcranSeries />) : niveau && action === 'jouer' ? <EcranPartie key={niveau.numero} niveau={niveau} /> : niveau ? <EcranVocabulaire niveau={niveau} /> : cours ? <EcranCours cours={cours} /> : <Ecran />}
+        {mot ? <EcranDetailMot mot={mot} /> : nom === 'lecons' && parametre === 'revision' ? (action ? <EcranRevision key={action} cible={action} /> : <EcranSeries />) : niveau && action === 'jouer' ? <EcranPartie key={niveau.numero} niveau={niveau} /> : niveau ? <EcranVocabulaire niveau={niveau} /> : cours && action === 'pratique' ? <EcranPratique key={cours.id} cours={cours} /> : cours ? <EcranCours key={cours.id} cours={cours} /> : <Ecran />}
       </main>
       <AlerteRecompenses />
       <nav aria-label="Navigation principale">

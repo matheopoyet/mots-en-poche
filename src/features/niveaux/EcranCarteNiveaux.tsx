@@ -6,6 +6,7 @@ import { jourDe } from '../../lib/dates';
 import { CarteObjectif } from '../objectif/CarteObjectif';
 import { Rappel } from '../sauvegarde/Rappel';
 import { THEMES } from '../catalogue/mots';
+import { nouveautesDesNiveaux } from '../lecons/suivi';
 import { NIVEAUX } from '../catalogue/niveaux';
 import { Etoiles } from './Etoiles';
 import { Cadenas, Coche, iconeDuTheme } from './icones';
@@ -39,6 +40,7 @@ export function EcranCarteNiveaux() {
 function Carte({ parties }: { parties: Partie[] }) {
   const etats = etatsDesNiveaux(NIVEAUX, parties);
   const total = bilan(parties, jourDe(new Date()));
+  const nouveautes = nouveautesDesNiveaux(NIVEAUX, parties);
   const enCours = parties.find((p) => !p.finie);
   // Le niveau mis en avant : celui de la partie en cours, sinon le premier à réussir.
   const actuel =
@@ -96,6 +98,13 @@ function Carte({ parties }: { parties: Partie[] }) {
       </p>
       <CarteObjectif />
       <Rappel />
+      {nouveautes.size > 0 && (
+        <p className="carte">
+          ✨ Du nouveau sur {nouveautes.size > 1 ? `${nouveautes.size} niveaux` : 'un niveau'} déjà réussi{nouveautes.size > 1 ? 's' : ''}. Ils restent
+          validés : refais-les quand tu veux.{' '}
+          <a href={`#/niveaux/${[...nouveautes.keys()][0]}`}>Voir le niveau {[...nouveautes.keys()][0]}</a>
+        </p>
+      )}
       <div className="carte-chemin" style={{ height: hauteur }}>
         <svg className="chemin-trace" viewBox={`0 0 100 ${hauteur}`} preserveAspectRatio="none" aria-hidden="true">
           {points.slice(1).map((suivant, i) => {
@@ -125,7 +134,10 @@ function Carte({ parties }: { parties: Partie[] }) {
                   <span className="theme-icone" aria-hidden="true">{iconeDuTheme(theme.id)}</span>
                   <span className="theme-texte">
                     <span className="theme-nom">{theme.nom}</span>
-                    <span className="discret">{reussis} / {pas.length} réussis</span>
+                    <span className="discret">
+                      {reussis} / {pas.length} réussis
+                      {pas.some(({ n }) => nouveautes.has(n.numero)) ? ' · ✨ nouveau' : ''}
+                    </span>
                     <span className="theme-barre" aria-hidden="true"><i style={{ width: `${(reussis / pas.length) * 100}%` }} /></span>
                   </span>
                 </button>
@@ -135,7 +147,11 @@ function Carte({ parties }: { parties: Partie[] }) {
                 return (
                   <div key={n.numero} className="pas" style={{ left: `${x}%`, top: cy }} id={estActuel ? 'niveau-actuel' : undefined}>
                     <div className="pas-noeud">
-                      {estActuel && <span className="bulle">{enCours?.niveau === n.numero ? 'Reprendre' : 'Commencer'}</span>}
+                      {estActuel ? (
+                        <span className="bulle">{enCours?.niveau === n.numero ? 'Reprendre' : 'Commencer'}</span>
+                      ) : (
+                        nouveautes.has(n.numero) && <span className="bulle">✨ Nouveau</span>
+                      )}
                       {etat.etat === 'VERROUILLE' ? (
                         <span className="noeud verrou" role="img" aria-label={`Niveau ${n.numero}, verrouillé : réussis le niveau ${n.numero - 1} pour l'ouvrir`}>
                           <Cadenas />
@@ -144,7 +160,7 @@ function Carte({ parties }: { parties: Partie[] }) {
                         <a
                           className={`noeud ${etat.etat === 'TERMINE' ? 'fini' : 'cours'}${estActuel ? ' actuel' : ''}`}
                           href={`#/niveaux/${n.numero}`}
-                          aria-label={`Niveau ${n.numero}${etat.etat === 'TERMINE' ? ', réussi' : ''}`}
+                          aria-label={`Niveau ${n.numero}${etat.etat === 'TERMINE' ? ', réussi' : ''}${nouveautes.has(n.numero) ? ', nouveauté' : ''}`}
                         >
                           {etat.etat === 'TERMINE' ? <Coche /> : n.numero}
                         </a>

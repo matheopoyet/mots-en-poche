@@ -180,7 +180,7 @@ input[type='time'] { font: inherit; padding: 0.6rem; border-radius: 0.75rem; bor
 li.carte.serie { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; }
 .serie > div { display: grid; gap: 0.15rem; }
 .serie.a-revoir { border-color: var(--accent); }
-li.serie .bouton { white-space: nowrap; width: auto; flex: none; }
+li.serie .bouton { white-space: nowrap; width: auto; flex: none; padding-inline: 1rem; }
 .interrupteur { display: flex; align-items: center; gap: 0.5rem; }
 .interrupteur input { width: 1.2rem; height: 1.2rem; }
 /* « .liste » retire le remplissage : une carte en liste doit le garder. */
@@ -191,3 +191,10 @@ button.juste:disabled, button.faux:disabled { opacity: 1; }
 
 /* Message de récompense, au-dessus de la navigation */
 .alerte { position: fixed; left: 1rem; right: 1rem; bottom: 5rem; z-index: 20; background: var(--accent); color: var(--surface); border-radius: 1rem; padding: 0.8rem 1rem; font-weight: 700; text-align: center; }
+
+/* Entraînement sur les règles */
+.flashcard .phrase { font-size: 1.35rem; font-weight: 700; margin: 0; }
+.etiquettes { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+.etiquettes button { width: auto; padding-inline: 0.9rem; }
+.etiquettes.reponse { min-height: 3.25rem; border-bottom: 2px dashed var(--bord); padding-bottom: 0.5rem; }
+a.carte .discret { display: block; font-size: 0.85rem; }

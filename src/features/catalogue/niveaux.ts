@@ -1,5 +1,7 @@
 import type { Domaine, Exercice, Mot, Niveau } from '../../db/types';
+import { COURS } from './cours';
 import { MOTS, THEMES } from './mots';
+import { AJOUTS, PRATIQUE } from './pratique';
 import { CONJUGAISON, GRAMMAIRE } from './questions';
 
 type Manuel = [coursId: string, phrase: string, reponse: string, autres: string[]];
@@ -108,6 +110,25 @@ function regles(index: number): Manuel[] {
   );
 }
 
+/** Questions des règles ajoutées depuis, placées après les autres : rien d'existant ne bouge. */
+function ajouts(numero: number, xpRecompense: number): Exercice[] {
+  return AJOUTS.filter(([n]) => n === numero).flatMap(([, coursId]) => {
+    const domaine: Domaine = COURS.find((c) => c.id === coursId)!.type === 'CoursGrammaire' ? 'GRAMMAIRE' : 'CONJUGAISON';
+    return PRATIQUE.get(coursId)!.trous.slice(0, 2).map(({ phrase, reponse, autres }, i): Exercice => ({
+      id: `n${numero}-${coursId}${i}`,
+      consigne: phrase,
+      domaine,
+      xpRecompense,
+      motIds: [],
+      coursId,
+      ajout: true,
+      type: 'QCM',
+      bonneReponse: reponse,
+      choix: [...autres.slice(0, (numero + i) % 3), reponse, ...autres.slice((numero + i) % 3)],
+    }));
+  });
+}
+
 const DECOUPAGE = THEMES.flatMap((theme) =>
   groupes(MOTS.filter((m) => m.themeId === theme.id)).map((mots) => ({ theme, mots })),
 );
@@ -137,7 +158,7 @@ export const NIVEAUX: Niveau[] = DECOUPAGE.map(({ theme, mots }, index) => {
     dureeChrono,
     themeId: theme.id,
     motIds: mots.map((m) => m.id),
-    exercices: [...vocabulaire, ...questions],
+    exercices: [...vocabulaire, ...questions, ...ajouts(numero, 15 + rang * 5)],
     defi: {
       exerciceIds: [vocabulaire.at(-1)!, vocabulaire.at(-2)!, vocabulaire[0]!, questions[1]!, questions[3]!].map((e) => e.id),
       scoreMinimum,

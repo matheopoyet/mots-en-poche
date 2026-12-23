@@ -24,6 +24,8 @@ interface ExerciceCommun {
   xpRecompense: number;
   motIds: string[];
   coursId?: string;
+  /** Question ajoutée après la première version : signalée sur les niveaux déjà réussis. */
+  ajout?: true;
 }
 
 export type Exercice = ExerciceCommun &
