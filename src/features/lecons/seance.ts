@@ -22,10 +22,9 @@ export function composerSeance(coursId: string, niveaux: Niveau[], graine = Stri
       type: 'trou', phrase: t.phrase, reponse: t.reponse, choix: melanger([t.reponse, ...t.autres], graine + t.phrase),
     })),
     ...melanger(ordre, graine).map((o): Question => {
-      const mots = o.anglais.split(' ');
-      let melange = melanger(mots, graine + o.anglais);
-      // Les mots ne doivent pas arriver déjà dans le bon ordre.
-      if (melange.join(' ') === o.anglais) melange = [...mots].reverse();
+      let melange = melanger([...o.anglais.split(' '), ...o.leurres], graine + o.anglais);
+      // Sans les leurres, les mots ne doivent pas arriver déjà dans le bon ordre.
+      if (melange.filter((m) => !o.leurres.includes(m)).join(' ') === o.anglais) melange = melange.reverse();
       return { type: 'ordre', francais: o.francais, anglais: o.anglais, mots: melange };
     }),
   ];

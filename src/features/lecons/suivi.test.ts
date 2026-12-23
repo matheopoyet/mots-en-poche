@@ -54,7 +54,11 @@ describe('séance', () => {
       expect(seance.filter((q) => q.type === 'ordre').length, c.id).toBe(3);
       for (const q of seance) {
         if (q.type === 'trou') expect(q.choix, q.phrase).toContain(q.reponse);
-        else expect(q.mots.join(' '), q.anglais).not.toBe(q.anglais);
+        else {
+          const mots = q.anglais.split(' ');
+          expect(q.mots, q.anglais).toEqual(expect.arrayContaining(mots));
+          expect(q.mots, q.anglais).toHaveLength(mots.length + 2);
+        }
       }
     }
   });

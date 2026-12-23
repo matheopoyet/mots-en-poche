@@ -65,6 +65,13 @@ describe('catalogue de départ', () => {
     for (const { trous } of PRATIQUE.values()) {
       for (const t of trous) expect(uniques([t.reponse, ...t.autres]) && t.phrase.includes('____'), t.phrase).toBe(true);
     }
+    for (const { ordre } of PRATIQUE.values()) {
+      for (const o of ordre) {
+        expect(o.leurres, o.anglais).toHaveLength(2);
+        // Un leurre identique à un mot de la phrase ne piégerait personne.
+        expect(o.leurres.filter((l) => o.anglais.split(' ').includes(l)), o.anglais).toEqual([]);
+      }
+    }
     expect(uniques(AJOUTS.map(([, id]) => id))).toBe(true);
   });
   it('a des questions jouables', () => {

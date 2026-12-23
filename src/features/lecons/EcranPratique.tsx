@@ -87,7 +87,7 @@ export function EcranPratique({ cours }: { cours: Cours }) {
               </>
             ) : (
               <>
-                <span className="discret">Remets les mots dans l'ordre</span>
+                <span className="discret">Construis la phrase. Attention, il y a des mots en trop.</span>
                 <p className="phrase">{q.francais}</p>
               </>
             )}
@@ -127,7 +127,7 @@ export function EcranPratique({ cours }: { cours: Cours }) {
                 <button
                   type="button"
                   className="principal"
-                  disabled={choisis.length < q.mots.length}
+                  disabled={choisis.length === 0}
                   onClick={() => repondre(choisis.map((i) => q.mots[i]).join(' '))}
                 >
                   Vérifier
