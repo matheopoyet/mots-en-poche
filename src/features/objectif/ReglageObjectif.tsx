@@ -1,7 +1,7 @@
 import { base } from '../../db/schema';
 import { ecrireReglage } from '../../db/reglages';
 import { telecharger } from '../../lib/telechargement';
-import { fabriquerIcs, OBJECTIFS } from '../../lib/objectif';
+import { fabriquerIcs, lienGoogleAgenda, OBJECTIFS } from '../../lib/objectif';
 import { useObjectif } from './useObjectif';
 
 /** Durée de l'objectif quotidien et rappel de chaque jour, via un événement du calendrier du téléphone. */
@@ -9,12 +9,8 @@ export function ReglageObjectif() {
   const o = useObjectif();
   if (!o) return null;
 
-  const rappel = () =>
-    telecharger(
-      'mots-en-poche-rappel.ics',
-      fabriquerIcs({ heure: o.heure, minutes: o.minutes, lien: location.origin + location.pathname, maintenant: new Date() }),
-      'text/calendar',
-    );
+  const evenement = () => ({ heure: o.heure, minutes: o.minutes, lien: location.origin + location.pathname, maintenant: new Date() });
+  const rappel = () => telecharger('mots-en-poche-rappel.ics', fabriquerIcs(evenement()), 'text/calendar');
 
   return (
     <fieldset className="carte liste">
@@ -33,9 +29,12 @@ export function ReglageObjectif() {
         value={o.heure}
         onChange={(e) => e.target.value && void ecrireReglage(base, 'heureRappel', e.target.value)}
       />
-      <button type="button" onClick={rappel}>🔔 Ajouter le rappel quotidien au calendrier</button>
+      <a className="bouton principal" href={lienGoogleAgenda(evenement())} target="_blank" rel="noreferrer">
+        🔔 Ajouter à Google Agenda
+      </a>
+      <button type="button" onClick={rappel}>Autre agenda (iPhone) : fichier .ics</button>
       <p className="discret">
-        Le téléphone sonne chaque jour à cette heure grâce à une alarme de ton calendrier. Si tu changes l'heure ou la durée, ajoute le rappel de nouveau : il remplace l'ancien.
+        L'appli n'envoie pas de notification elle-même : c'est ton agenda qui te prévient. Ajoute le rappel, puis touche « Enregistrer » dans l'agenda. Si tu changes l'heure ou la durée, ajoute-le de nouveau et supprime l'ancien dans Google Agenda.
       </p>
     </fieldset>
   );

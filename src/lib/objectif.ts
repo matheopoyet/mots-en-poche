@@ -59,6 +59,40 @@ const pad = (n: number) => String(n).padStart(2, '0');
 /** Date locale AAAAMMJJ sans tirets, pour un fichier .ics. */
 const compact = (jour: string) => jour.replaceAll('-', '');
 
+/** Premier jour du rappel : aujourd'hui si l'heure n'est pas passée, sinon demain. */
+function premierRappel(heure: string, maintenant: Date) {
+  const [h, m] = heure.split(':').map(Number) as [number, number];
+  const aujourdhui = `${maintenant.getFullYear()}-${pad(maintenant.getMonth() + 1)}-${pad(maintenant.getDate())}`;
+  const heurePassee = maintenant.getHours() * 60 + maintenant.getMinutes() >= h * 60 + m;
+  return { jour: heurePassee ? ajouterJours(aujourdhui, 1) : aujourdhui, h, m };
+}
+
+const titreRappel = (minutes: number) => `Mots en poche : ${minutes} minutes d'anglais`;
+
+/**
+ * Lien qui ouvre Google Agenda avec l'événement quotidien déjà rempli (Android n'ouvre pas les fichiers .ics avec Google Agenda).
+ * Les heures n'ont pas de fuseau : ce sont celles de l'agenda.
+ */
+export function lienGoogleAgenda({ heure, minutes, lien, maintenant }: {
+  heure: string;
+  minutes: number;
+  lien: string;
+  maintenant: Date;
+}): string {
+  const { jour, h, m } = premierRappel(heure, maintenant);
+  const fin = h * 60 + m + minutes;
+  const jourFin = fin >= 24 * 60 ? ajouterJours(jour, 1) : jour;
+  const dates = `${compact(jour)}T${pad(h)}${pad(m)}00/${compact(jourFin)}T${pad(Math.floor(fin / 60) % 24)}${pad(fin % 60)}00`;
+  const parametres = new URLSearchParams({
+    action: 'TEMPLATE',
+    text: titreRappel(minutes),
+    details: `Ouvre l'appli : ${lien}`,
+    dates,
+    recur: 'RRULE:FREQ=DAILY',
+  });
+  return `https://calendar.google.com/calendar/render?${parametres}`;
+}
+
 const echapper = (texte: string) => texte.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
 
 /** Plie une ligne trop longue (limite de 75 octets du format) : on coupe court pour ne jamais couper un accent. */
@@ -83,11 +117,8 @@ export function fabriquerIcs({ heure, minutes, lien, maintenant }: {
   lien: string;
   maintenant: Date;
 }): string {
-  const [h, m] = heure.split(':').map(Number) as [number, number];
-  const aujourdhui = `${maintenant.getFullYear()}-${pad(maintenant.getMonth() + 1)}-${pad(maintenant.getDate())}`;
-  const heurePassee = maintenant.getHours() * 60 + maintenant.getMinutes() >= h * 60 + m;
-  const premier = heurePassee ? ajouterJours(aujourdhui, 1) : aujourdhui;
-  const titre = `Mots en poche : ${minutes} minutes d'anglais`;
+  const { jour: premier, h, m } = premierRappel(heure, maintenant);
+  const titre = titreRappel(minutes);
   const stamp = `${maintenant.getUTCFullYear()}${pad(maintenant.getUTCMonth() + 1)}${pad(maintenant.getUTCDate())}T${pad(maintenant.getUTCHours())}${pad(maintenant.getUTCMinutes())}00Z`;
   const lignes = [
     'BEGIN:VCALENDAR',

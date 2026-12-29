@@ -18,6 +18,7 @@ Application mobile installable (PWA), hors ligne, sans compte : flashcards, parc
 - [x] Mise en ligne : https://matheopoyet.github.io/mots-en-poche/
 - [x] Refonte visuelle (2026-12-17) : palette lavande, carte des niveaux en chemin, flashcards adoucies
 - [x] Objectif quotidien de 20 minutes avec vue de la semaine et rappel chaque jour (2026-12-22)
+- [x] Rappel par lien Google Agenda (Android n'ouvre pas le fichier .ics avec Google Agenda) ; le fichier reste pour les autres agendas (2026-12-29)
 - [x] Révision par séries : séries conseillées, refaire librement, réponse en choix puis saisie (2026-12-22)
 - [x] Bruitages et vibration, avec leurs réglages dans le profil (2026-12-23)
 - [x] 22 règles ajoutées (42 cours), entraînement en phrases dans les leçons, nouveautés signalées sur les niveaux réussis (2026-12-23)

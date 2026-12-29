@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fabriquerIcs, lireHeure, lireObjectif, minutesRestantes, secondesParJour, semaineEnCours } from './objectif';
+import { fabriquerIcs, lienGoogleAgenda, lireHeure, lireObjectif, minutesRestantes, secondesParJour, semaineEnCours } from './objectif';
 
 describe('objectif quotidien', () => {
   it('garde 20 minutes si la valeur est inconnue', () => {
@@ -33,6 +33,22 @@ describe('objectif quotidien', () => {
     expect(lundi[1]!.aujourdhui).toBe(true);
     const dimanche = semaineEnCours({}, '2026-12-22', 'dimanche', 20);
     expect(dimanche[0]!.jour).toBe('2026-12-20');
+  });
+});
+
+describe('lien Google Agenda', () => {
+  const parametres = (heure: string, h: number) =>
+    new URL(lienGoogleAgenda({ heure, minutes: 20, lien: 'https://exemple.fr/app/', maintenant: new Date(2026, 11, 22, h, 0) })).searchParams;
+
+  it('crée un événement quotidien à l\'heure choisie', () => {
+    const p = parametres('19:00', 10);
+    expect(p.get('recur')).toBe('RRULE:FREQ=DAILY');
+    expect(p.get('dates')).toBe('20261222T190000/20261222T192000');
+    expect(p.get('details')).toContain('https://exemple.fr/app/');
+  });
+  it('commence demain si l\'heure est passée et finit après minuit si besoin', () => {
+    expect(parametres('19:00', 20).get('dates')).toBe('20261223T190000/20261223T192000');
+    expect(parametres('23:50', 10).get('dates')).toBe('20261222T235000/20261223T001000');
   });
 });
 
